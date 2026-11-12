@@ -3710,17 +3710,21 @@ const Engine = {
             const jb = fitDynBounds[e.ci];
             // 두 기둥을 검출한 경우: 높이는 위 jung 단계(botLimit=실제 기둥 끝)가 정한 값을 신뢰 — 글자마다 기둥 길이가 다름(육: 긺, 율: 짧음).
             // 검출 실패 시에만 창고 본래 높이로 복원.
-            if (!jb || !jb.stemXs_U) { e.fbox[3] = Math.max(e.fbox[3], e.box[3]); return; }
-            if (!e.so) return;
+            if (!jb) return;
             const bb = e.fbox;
-            e.norm.forEach((st, si) => {
-                if (si === 0) return;
-                const mid = st[Math.floor(st.length * 0.5)];
-                const curX = bb[0] + mid[0] * bb[2];
-                let best = null;
-                jb.stemXs_U.forEach(v => { const tx = v / s; if (best === null || Math.abs(tx - curX) < Math.abs(best - curX)) best = tx; });
-                if (best !== null) e.so[si][0] = Math.max(-14, Math.min(14, best - curX));
-            });
+            if (!jb.stemXs_U) {
+                e.fbox[3] = Math.max(e.fbox[3], e.box[3]);
+            } else if (e.so) {
+                e.norm.forEach((st, si) => {
+                    if (si === 0) return;
+                    const mid = st[Math.floor(st.length * 0.5)];
+                    const curX = bb[0] + mid[0] * bb[2];
+                    let best = null;
+                    jb.stemXs_U.forEach(v => { const tx = v / s; if (best === null || Math.abs(tx - curX) < Math.abs(best - curX)) best = tx; });
+                    if (best !== null) e.so[si][0] = Math.max(-14, Math.min(14, best - curX));
+                });
+            }
+            if (!e.so) return;
             // ★ [옵션 1] 종성(받침) 윗선과의 안전 여백 정밀 확보:
             // 3번 획(왼쪽 기둥 점획)과 4번 획(오른쪽 기둥)이 종성 머리/윗선과 물리적으로 충돌하거나 겹치지 않도록,
             // 종성 시작선(jongTopLimit) 직전(최소 3.8~4.2 유닛 위)에서 부드럽게 수필 회봉으로 마무리되도록 Y오프셋을 조정.
