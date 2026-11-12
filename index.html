@@ -1807,7 +1807,41 @@ function computeDynamicJamoBounds(img, ci, count, R, info, vType, hasJong) {
                     uCols.push({ x, sum });
                     if (sum > maxUCol) maxUCol = sum;
                 }
-                if (maxUCol >= 3) {
+                // ★ ㅠ는 세로 기둥이 2개: 피크 열 평균을 내면 두 기둥 사이 빈 곳이 되어 stemBotY_U가 가로획 바로 아래로 눌림.
+                //   열 합이 큰 구간을 군집으로 묶어 좌·우 기둥을 따로 찾는다 (stemXs_U / stemBotsY_U).
+                if (info.jung === 'ㅠ' && maxUCol >= 3) {
+                    const thr = maxUCol * 0.45;
+                    const clusters = [];
+                    let curC = null;
+                    uCols.forEach(c => {
+                        if (c.sum >= thr) {
+                            if (curC && c.x - curC.last <= 4) { curC.last = c.x; curC.w += c.sum; curC.wx += c.x * c.sum; }
+                            else { curC = { last: c.x, w: c.sum, wx: c.x * c.sum }; clusters.push(curC); }
+                        }
+                    });
+                    if (clusters.length >= 2) {
+                        const two = clusters.sort((p, q) => q.w - p.w).slice(0, 2).map(c => c.wx / c.w).sort((p, q) => p - q);
+                        const maxScanY2 = Math.min(maxY, b.jongY1 - 1);
+                        const bots = two.map(sx => {
+                            const cX2 = Math.round(sx);
+                            let bot = yBar;
+                            for (let y = yBar; y <= maxScanY2; y++) {
+                                let hasInk = false;
+                                for (let dx = -3; dx <= 3; dx++) {
+                                    if (img[(y * W + ci * R + cX2 + dx) * 4 + 3] > 60) { hasInk = true; break; }
+                                }
+                                if (hasInk) bot = y;
+                                else if (y > yBar + 12) break;
+                            }
+                            return bot;
+                        });
+                        b.stemXs_U = two;
+                        b.stemBotsY_U = bots;
+                        b.stemX_U = (two[0] + two[1]) * 0.5;
+                        b.stemBotY_U = Math.max(bots[0], bots[1]);
+                    }
+                }
+                if (maxUCol >= 3 && !b.stemXs_U) {
                     const peakCols = uCols.filter(c => c.sum >= maxUCol * 0.85);
                     if (peakCols.length) {
                         b.stemX_U = (peakCols[0].x + peakCols[peakCols.length - 1].x) * 0.5;
@@ -3670,6 +3704,45 @@ const Engine = {
                 e.so[7][1] = Math.max(-1.5, Math.min(1.5, e.so[7][1]));
             }
         });
+        // ★ 받침 있는 ㅠ: (1) 박스 높이를 창고 본래 높이로 복원, (2) 검출된 좌·우 기둥 x에 두 세로획을 각각 정렬.
+        (this.jamoEntries || []).forEach(e => {
+            if (!(e.part === 'jung' && e.whId && e.whId.includes('ㅠ') && e.hasJong && e.box && e.fbox)) return;
+            const jb = fitDynBounds[e.ci];
+            // 두 기둥을 검출한 경우: 높이는 위 jung 단계(botLimit=실제 기둥 끝)가 정한 값을 신뢰 — 글자마다 기둥 길이가 다름(육: 긺, 율: 짧음).
+            // 검출 실패 시에만 창고 본래 높이로 복원.
+            if (!jb || !jb.stemXs_U) { e.fbox[3] = Math.max(e.fbox[3], e.box[3]); return; }
+            if (!e.so) return;
+            const bb = e.fbox;
+            e.norm.forEach((st, si) => {
+                if (si === 0) return;
+                const mid = st[Math.floor(st.length * 0.5)];
+                const curX = bb[0] + mid[0] * bb[2];
+                let best = null;
+                jb.stemXs_U.forEach(v => { const tx = v / s; if (best === null || Math.abs(tx - curX) < Math.abs(best - curX)) best = tx; });
+                if (best !== null) e.so[si][0] = Math.max(-14, Math.min(14, best - curX));
+            });
+            // ★ [옵션 1] 종성(받침) 윗선과의 안전 여백 정밀 확보:
+            // 3번 획(왼쪽 기둥 점획)과 4번 획(오른쪽 기둥)이 종성 머리/윗선과 물리적으로 충돌하거나 겹치지 않도록,
+            // 종성 시작선(jongTopLimit) 직전(최소 3.8~4.2 유닛 위)에서 부드럽게 수필 회봉으로 마무리되도록 Y오프셋을 조정.
+            const jongEntry = (this.jamoEntries || []).find(x => x.ci === e.ci && x.part === 'jong');
+            let jongTopLimit = jb.jongY1 / s;
+            if (jongEntry && jongEntry.fbox) {
+                const minJongNormY = Math.min(...jongEntry.norm.flat().map(p => p[1]));
+                const jongActualTopY = jongEntry.fbox[1] + minJongNormY * jongEntry.fbox[3] + (jongEntry.so && jongEntry.so[0] ? jongEntry.so[0][1] : 0);
+                jongTopLimit = Math.min(jongTopLimit, jongActualTopY);
+            }
+            [1, 2].forEach(si => {
+                if (!e.norm[si]) return;
+                const st = e.norm[si];
+                const endPt = st[st.length - 1];
+                const minGap = (si === 1) ? 4.2 : 3.8;
+                e.so[si][1] = Math.min(0, e.so[si][1]);
+                const curEndY = bb[1] + endPt[1] * bb[3] + e.so[si][1];
+                if (jongTopLimit - curEndY < minGap) {
+                    e.so[si][1] -= (minGap - (jongTopLimit - curEndY));
+                }
+            });
+        });
         this.fitKey = key;
     },
 
@@ -4569,11 +4642,11 @@ const Engine = {
                             if (mk.part === 'cho' && ly > jb.choY2 + 3) dist += 1e7;
                             else if (mk.part === 'jung') {
                                 if (ly < jb.choY2 - 3) dist += 1e7;
-                                const maxJungY = (jb.stemBotY_U && Math.abs(lx - jb.stemX_U) <= 16) ? (jb.stemBotY_U + 3) : (jb.jungY2 + 3);
+                                const maxJungY = (jb.stemBotY_U && (jb.stemXs_U ? Math.min(...jb.stemXs_U.map(v => Math.abs(lx - v))) <= 9 : Math.abs(lx - jb.stemX_U) <= 16)) ? (jb.stemBotY_U + 3) : (jb.jungY2 + 3);
                                 if (jb.hasJong && ly > maxJungY) dist += 1e7;
                             }
                             else if (jb.hasJong && mk.part === 'jong') {
-                                const isUnderUStem = (jb.stemBotY_U && Math.abs(lx - jb.stemX_U) <= 16 && ly <= jb.stemBotY_U);
+                                const isUnderUStem = (jb.stemBotY_U && (jb.stemXs_U ? Math.min(...jb.stemXs_U.map(v => Math.abs(lx - v))) <= 9 : Math.abs(lx - jb.stemX_U) <= 16) && ly <= jb.stemBotY_U);
                                 if (ly < jb.jongY1 - 3 || isUnderUStem) dist += 1e7;
                             }
                         } else if (jb.vType === 'V') {
