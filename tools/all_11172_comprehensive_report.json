@@ -2,9 +2,1956 @@
   "summary": {
     "totalSyllables": 11172,
     "totalStrokesChecked": 108164,
-    "totalFailures": 0,
-    "passRate": "100.00%",
-    "elapsedSeconds": "68.1"
+    "totalFailures": 139,
+    "passRate": "98.76%",
+    "elapsedSeconds": "49.6"
   },
-  "failures": []
+  "failures": [
+    {
+      "ch": "깡",
+      "sIdx": 2,
+      "part": "cho",
+      "whId": "Cho_T3_ㄲ",
+      "type": "LOW_ON_INK",
+      "ratio": 69,
+      "fbox": [
+        11.6,
+        11.9,
+        47.3,
+        60.9
+      ]
+    },
+    {
+      "ch": "깦",
+      "sIdx": 2,
+      "part": "cho",
+      "whId": "Cho_T3_ㄲ",
+      "type": "LOW_ON_INK",
+      "ratio": 69,
+      "fbox": [
+        11.6,
+        12.9,
+        47.3,
+        56.3
+      ]
+    },
+    {
+      "ch": "꺙",
+      "sIdx": 2,
+      "part": "cho",
+      "whId": "Cho_T3_ㄲ",
+      "type": "LOW_ON_INK",
+      "ratio": 69,
+      "fbox": [
+        11.6,
+        11.9,
+        47.3,
+        60.9
+      ]
+    },
+    {
+      "ch": "꺞",
+      "sIdx": 2,
+      "part": "cho",
+      "whId": "Cho_T3_ㄲ",
+      "type": "LOW_ON_INK",
+      "ratio": 69,
+      "fbox": [
+        11.6,
+        12.9,
+        47.3,
+        56.3
+      ]
+    },
+    {
+      "ch": "꾶",
+      "sIdx": 9,
+      "part": "jong",
+      "whId": "Jong_T2_ㅍ",
+      "type": "LOW_ON_INK",
+      "ratio": 66.7,
+      "fbox": [
+        18.3,
+        55.7,
+        75,
+        43.6
+      ]
+    },
+    {
+      "ch": "낯",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㄴ",
+      "type": "LOW_ON_INK",
+      "ratio": 51.3,
+      "fbox": [
+        13.2,
+        12.9,
+        37.6,
+        61.7
+      ]
+    },
+    {
+      "ch": "낳",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㄴ",
+      "type": "LOW_ON_INK",
+      "ratio": 64.3,
+      "fbox": [
+        13.2,
+        13.6,
+        37.6,
+        58.2
+      ]
+    },
+    {
+      "ch": "냆",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㄴ",
+      "type": "LOW_ON_INK",
+      "ratio": 69,
+      "fbox": [
+        13.1,
+        22,
+        30.6,
+        48.9
+      ]
+    },
+    {
+      "ch": "냧",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㄴ",
+      "type": "LOW_ON_INK",
+      "ratio": 51.3,
+      "fbox": [
+        13.2,
+        12.9,
+        37.6,
+        61.7
+      ]
+    },
+    {
+      "ch": "냫",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㄴ",
+      "type": "LOW_ON_INK",
+      "ratio": 64.3,
+      "fbox": [
+        13.2,
+        13.6,
+        37.6,
+        58.2
+      ]
+    },
+    {
+      "ch": "냾",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㄴ",
+      "type": "LOW_ON_INK",
+      "ratio": 69,
+      "fbox": [
+        13.1,
+        22,
+        30.6,
+        48.9
+      ]
+    },
+    {
+      "ch": "넡",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㄴ",
+      "type": "LOW_ON_INK",
+      "ratio": 54.8,
+      "fbox": [
+        15.2,
+        10.6,
+        29,
+        66.5
+      ]
+    },
+    {
+      "ch": "녙",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㄴ",
+      "type": "LOW_ON_INK",
+      "ratio": 54.8,
+      "fbox": [
+        15.2,
+        10.6,
+        29,
+        66.5
+      ]
+    },
+    {
+      "ch": "녵",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㄴ",
+      "type": "LOW_ON_INK",
+      "ratio": 61.9,
+      "fbox": [
+        13.8,
+        15.3,
+        29,
+        59.3
+      ]
+    },
+    {
+      "ch": "닡",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㄴ",
+      "type": "LOW_ON_INK",
+      "ratio": 28.6,
+      "fbox": [
+        13.8,
+        12.4,
+        29.8,
+        64.1
+      ]
+    },
+    {
+      "ch": "덴",
+      "sIdx": 6,
+      "part": "jong",
+      "whId": "Jong_T1_ㄴ",
+      "type": "LOW_ON_INK",
+      "ratio": 61.9,
+      "fbox": [
+        7.8,
+        47,
+        75,
+        45
+      ]
+    },
+    {
+      "ch": "뒝",
+      "sIdx": 8,
+      "part": "jong",
+      "whId": "Jong_T2_ㅇ",
+      "type": "LOW_ON_INK",
+      "ratio": 69.5,
+      "fbox": [
+        10.9,
+        61.7,
+        75,
+        31
+      ]
+    },
+    {
+      "ch": "딷",
+      "sIdx": 2,
+      "part": "cho",
+      "whId": "Cho_T3_ㄸ",
+      "type": "LOW_ON_INK",
+      "ratio": 64,
+      "fbox": [
+        13.3,
+        9.5,
+        49.4,
+        64.1
+      ]
+    },
+    {
+      "ch": "딷",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㄸ",
+      "type": "LOW_ON_INK",
+      "ratio": 48.7,
+      "fbox": [
+        13.3,
+        9.5,
+        49.4,
+        64.1
+      ]
+    },
+    {
+      "ch": "땃",
+      "sIdx": 2,
+      "part": "cho",
+      "whId": "Cho_T3_ㄸ",
+      "type": "LOW_ON_INK",
+      "ratio": 64,
+      "fbox": [
+        13.3,
+        9.5,
+        49.4,
+        64.1
+      ]
+    },
+    {
+      "ch": "땃",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㄸ",
+      "type": "LOW_ON_INK",
+      "ratio": 51.3,
+      "fbox": [
+        13.3,
+        9.5,
+        49.4,
+        64.1
+      ]
+    },
+    {
+      "ch": "땇",
+      "sIdx": 2,
+      "part": "cho",
+      "whId": "Cho_T3_ㄸ",
+      "type": "LOW_ON_INK",
+      "ratio": 64,
+      "fbox": [
+        13.3,
+        9.5,
+        49.4,
+        64.1
+      ]
+    },
+    {
+      "ch": "땋",
+      "sIdx": 2,
+      "part": "cho",
+      "whId": "Cho_T3_ㄸ",
+      "type": "LOW_ON_INK",
+      "ratio": 60,
+      "fbox": [
+        13.3,
+        9.5,
+        50.2,
+        64.1
+      ]
+    },
+    {
+      "ch": "땥",
+      "sIdx": 2,
+      "part": "cho",
+      "whId": "Cho_T3_ㄸ",
+      "type": "LOW_ON_INK",
+      "ratio": 66,
+      "fbox": [
+        11.4,
+        11.1,
+        36.4,
+        62.9
+      ]
+    },
+    {
+      "ch": "땯",
+      "sIdx": 2,
+      "part": "cho",
+      "whId": "Cho_T3_ㄸ",
+      "type": "LOW_ON_INK",
+      "ratio": 64,
+      "fbox": [
+        13.3,
+        9.5,
+        49.4,
+        64.1
+      ]
+    },
+    {
+      "ch": "땯",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㄸ",
+      "type": "LOW_ON_INK",
+      "ratio": 48.7,
+      "fbox": [
+        13.3,
+        9.5,
+        49.4,
+        64.1
+      ]
+    },
+    {
+      "ch": "땻",
+      "sIdx": 2,
+      "part": "cho",
+      "whId": "Cho_T3_ㄸ",
+      "type": "LOW_ON_INK",
+      "ratio": 64,
+      "fbox": [
+        13.3,
+        9.5,
+        49.4,
+        64.1
+      ]
+    },
+    {
+      "ch": "땻",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㄸ",
+      "type": "LOW_ON_INK",
+      "ratio": 51.3,
+      "fbox": [
+        13.3,
+        9.5,
+        49.4,
+        64.1
+      ]
+    },
+    {
+      "ch": "땽",
+      "sIdx": 2,
+      "part": "cho",
+      "whId": "Cho_T3_ㄸ",
+      "type": "LOW_ON_INK",
+      "ratio": 64,
+      "fbox": [
+        13.3,
+        9.5,
+        49.4,
+        64.1
+      ]
+    },
+    {
+      "ch": "땽",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㄸ",
+      "type": "LOW_ON_INK",
+      "ratio": 48.7,
+      "fbox": [
+        13.3,
+        9.5,
+        49.4,
+        64.1
+      ]
+    },
+    {
+      "ch": "땿",
+      "sIdx": 2,
+      "part": "cho",
+      "whId": "Cho_T3_ㄸ",
+      "type": "LOW_ON_INK",
+      "ratio": 64,
+      "fbox": [
+        13.3,
+        9.5,
+        49.4,
+        64.1
+      ]
+    },
+    {
+      "ch": "떃",
+      "sIdx": 2,
+      "part": "cho",
+      "whId": "Cho_T3_ㄸ",
+      "type": "LOW_ON_INK",
+      "ratio": 60,
+      "fbox": [
+        13.3,
+        9.5,
+        50.2,
+        64.1
+      ]
+    },
+    {
+      "ch": "떝",
+      "sIdx": 2,
+      "part": "cho",
+      "whId": "Cho_T3_ㄸ",
+      "type": "LOW_ON_INK",
+      "ratio": 66,
+      "fbox": [
+        11.4,
+        11.1,
+        36.4,
+        62.9
+      ]
+    },
+    {
+      "ch": "떨",
+      "sIdx": 2,
+      "part": "cho",
+      "whId": "Cho_T3_ㄸ",
+      "type": "LOW_ON_INK",
+      "ratio": 54,
+      "fbox": [
+        16.6,
+        9.5,
+        38,
+        64.1
+      ]
+    },
+    {
+      "ch": "뛩",
+      "sIdx": 10,
+      "part": "jong",
+      "whId": "Jong_T2_ㅇ",
+      "type": "LOW_ON_INK",
+      "ratio": 69.5,
+      "fbox": [
+        10.9,
+        61.7,
+        75,
+        31
+      ]
+    },
+    {
+      "ch": "렌",
+      "sIdx": 7,
+      "part": "jong",
+      "whId": "Jong_T1_ㄴ",
+      "type": "LOW_ON_INK",
+      "ratio": 59.5,
+      "fbox": [
+        8.2,
+        48.3,
+        75,
+        45
+      ]
+    },
+    {
+      "ch": "롄",
+      "sIdx": 8,
+      "part": "jong",
+      "whId": "Jong_T1_ㄴ",
+      "type": "LOW_ON_INK",
+      "ratio": 61.9,
+      "fbox": [
+        8.2,
+        49,
+        75,
+        45
+      ]
+    },
+    {
+      "ch": "뤤",
+      "sIdx": 9,
+      "part": "jong",
+      "whId": "Jong_T2_ㄴ",
+      "type": "LOW_ON_INK",
+      "ratio": 67.3,
+      "fbox": [
+        12.7,
+        62.3,
+        75,
+        32.3
+      ]
+    },
+    {
+      "ch": "뮁",
+      "sIdx": 9,
+      "part": "jong",
+      "whId": "Jong_T2_ㅇ",
+      "type": "LOW_ON_INK",
+      "ratio": 69.5,
+      "fbox": [
+        10.9,
+        61.7,
+        75,
+        31
+      ]
+    },
+    {
+      "ch": "밧",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅂ",
+      "type": "LOW_ON_INK",
+      "ratio": 64,
+      "fbox": [
+        10.9,
+        24.2,
+        50.8,
+        40.2
+      ]
+    },
+    {
+      "ch": "밫",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅂ",
+      "type": "LOW_ON_INK",
+      "ratio": 58.1,
+      "fbox": [
+        11,
+        24.2,
+        49.9,
+        40.2
+      ]
+    },
+    {
+      "ch": "뱓",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅂ",
+      "type": "LOW_ON_INK",
+      "ratio": 64,
+      "fbox": [
+        11,
+        24.2,
+        49.9,
+        40.2
+      ]
+    },
+    {
+      "ch": "뱟",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅂ",
+      "type": "LOW_ON_INK",
+      "ratio": 64,
+      "fbox": [
+        11,
+        24.2,
+        49.9,
+        40.2
+      ]
+    },
+    {
+      "ch": "뱡",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅂ",
+      "type": "LOW_ON_INK",
+      "ratio": 64,
+      "fbox": [
+        11,
+        24.2,
+        49.9,
+        40.2
+      ]
+    },
+    {
+      "ch": "뱣",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅂ",
+      "type": "LOW_ON_INK",
+      "ratio": 58.1,
+      "fbox": [
+        11,
+        24.2,
+        49.9,
+        40.2
+      ]
+    },
+    {
+      "ch": "벝",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅂ",
+      "type": "LOW_ON_INK",
+      "ratio": 68,
+      "fbox": [
+        11.6,
+        24.2,
+        45.3,
+        41
+      ]
+    },
+    {
+      "ch": "볕",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅂ",
+      "type": "LOW_ON_INK",
+      "ratio": 68,
+      "fbox": [
+        11.7,
+        24.2,
+        44.3,
+        41
+      ]
+    },
+    {
+      "ch": "뷍",
+      "sIdx": 10,
+      "part": "jong",
+      "whId": "Jong_T2_ㅇ",
+      "type": "LOW_ON_INK",
+      "ratio": 69.5,
+      "fbox": [
+        10.9,
+        61.7,
+        75,
+        31
+      ]
+    },
+    {
+      "ch": "빗",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅂ",
+      "type": "LOW_ON_INK",
+      "ratio": 64,
+      "fbox": [
+        10.9,
+        24.2,
+        50.8,
+        40.2
+      ]
+    },
+    {
+      "ch": "빙",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅂ",
+      "type": "LOW_ON_INK",
+      "ratio": 68,
+      "fbox": [
+        11.3,
+        24.2,
+        48.1,
+        40.2
+      ]
+    },
+    {
+      "ch": "빛",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅂ",
+      "type": "LOW_ON_INK",
+      "ratio": 51.6,
+      "fbox": [
+        11,
+        24.2,
+        49.9,
+        40.2
+      ]
+    },
+    {
+      "ch": "빧",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅃ",
+      "type": "LOW_ON_INK",
+      "ratio": 0,
+      "fbox": [
+        11.6,
+        11,
+        49.7,
+        62.8
+      ]
+    },
+    {
+      "ch": "빳",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅃ",
+      "type": "LOW_ON_INK",
+      "ratio": 0,
+      "fbox": [
+        11.5,
+        11,
+        51.3,
+        62.8
+      ]
+    },
+    {
+      "ch": "빵",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅃ",
+      "type": "LOW_ON_INK",
+      "ratio": 0,
+      "fbox": [
+        11.6,
+        11,
+        49.7,
+        62.8
+      ]
+    },
+    {
+      "ch": "빷",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅃ",
+      "type": "LOW_ON_INK",
+      "ratio": 0,
+      "fbox": [
+        11.6,
+        11,
+        49.7,
+        62.8
+      ]
+    },
+    {
+      "ch": "빻",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅃ",
+      "type": "LOW_ON_INK",
+      "ratio": 57.1,
+      "fbox": [
+        13.2,
+        11,
+        52,
+        62.8
+      ]
+    },
+    {
+      "ch": "뺟",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅃ",
+      "type": "LOW_ON_INK",
+      "ratio": 0,
+      "fbox": [
+        11.6,
+        11,
+        49.7,
+        62.8
+      ]
+    },
+    {
+      "ch": "뺫",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅃ",
+      "type": "LOW_ON_INK",
+      "ratio": 0,
+      "fbox": [
+        11.5,
+        11,
+        51.3,
+        62.8
+      ]
+    },
+    {
+      "ch": "뺭",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅃ",
+      "type": "LOW_ON_INK",
+      "ratio": 0,
+      "fbox": [
+        11.6,
+        11,
+        49.7,
+        62.8
+      ]
+    },
+    {
+      "ch": "뺯",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅃ",
+      "type": "LOW_ON_INK",
+      "ratio": 0,
+      "fbox": [
+        11.6,
+        11,
+        49.7,
+        62.8
+      ]
+    },
+    {
+      "ch": "뺳",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅃ",
+      "type": "LOW_ON_INK",
+      "ratio": 57.1,
+      "fbox": [
+        13.2,
+        11,
+        52,
+        62.8
+      ]
+    },
+    {
+      "ch": "뻘",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅃ",
+      "type": "LOW_ON_INK",
+      "ratio": 57.1,
+      "fbox": [
+        12.5,
+        10.8,
+        35.8,
+        63.9
+      ]
+    },
+    {
+      "ch": "뻩",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅃ",
+      "type": "LOW_ON_INK",
+      "ratio": 57.1,
+      "fbox": [
+        12.5,
+        10.8,
+        35.8,
+        63.9
+      ]
+    },
+    {
+      "ch": "뼐",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅃ",
+      "type": "LOW_ON_INK",
+      "ratio": 57.1,
+      "fbox": [
+        12.5,
+        10.8,
+        35.8,
+        63.9
+      ]
+    },
+    {
+      "ch": "뼟",
+      "sIdx": 8,
+      "part": "cho",
+      "whId": "Cho_T3_ㅃ",
+      "type": "LOW_ON_INK",
+      "ratio": 28.6,
+      "fbox": [
+        12.7,
+        14.1,
+        32.5,
+        49.3
+      ]
+    },
+    {
+      "ch": "뼡",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅃ",
+      "type": "LOW_ON_INK",
+      "ratio": 57.1,
+      "fbox": [
+        12.5,
+        10.8,
+        35.8,
+        63.9
+      ]
+    },
+    {
+      "ch": "뼣",
+      "sIdx": 8,
+      "part": "cho",
+      "whId": "Cho_T3_ㅃ",
+      "type": "LOW_ON_INK",
+      "ratio": 28.6,
+      "fbox": [
+        12.7,
+        14.1,
+        32.5,
+        49.3
+      ]
+    },
+    {
+      "ch": "뽠",
+      "sIdx": 9,
+      "part": "jung",
+      "whId": "Jung_T2_ㅘ",
+      "type": "LOW_ON_INK",
+      "ratio": 68.4,
+      "fbox": [
+        26.5,
+        46.7,
+        40.1,
+        11.8
+      ]
+    },
+    {
+      "ch": "삘",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅃ",
+      "type": "LOW_ON_INK",
+      "ratio": 57.1,
+      "fbox": [
+        12.5,
+        10.8,
+        35.8,
+        63.9
+      ]
+    },
+    {
+      "ch": "삩",
+      "sIdx": 4,
+      "part": "cho",
+      "whId": "Cho_T3_ㅃ",
+      "type": "LOW_ON_INK",
+      "ratio": 57.1,
+      "fbox": [
+        12.5,
+        10.8,
+        35.8,
+        63.9
+      ]
+    },
+    {
+      "ch": "섛",
+      "sIdx": 4,
+      "part": "jung",
+      "whId": "Jung_T2_ㅒ",
+      "type": "LOW_ON_INK",
+      "ratio": 57.1,
+      "fbox": [
+        42.6,
+        8,
+        34,
+        52.7
+      ]
+    },
+    {
+      "ch": "세",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T1_ㅅ",
+      "type": "LOW_ON_INK",
+      "ratio": 52.9,
+      "fbox": [
+        9.8,
+        6.9,
+        30,
+        82.8
+      ]
+    },
+    {
+      "ch": "쉥",
+      "sIdx": 8,
+      "part": "jong",
+      "whId": "Jong_T2_ㅇ",
+      "type": "LOW_ON_INK",
+      "ratio": 69.5,
+      "fbox": [
+        10.9,
+        61.7,
+        75,
+        31
+      ]
+    },
+    {
+      "ch": "싦",
+      "sIdx": 2,
+      "part": "cho",
+      "whId": "Cho_T3_ㅅ",
+      "type": "LOW_ON_INK",
+      "ratio": 52,
+      "fbox": [
+        8.5,
+        29.7,
+        34.9,
+        25.3
+      ]
+    },
+    {
+      "ch": "쎁",
+      "sIdx": 2,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 57.1,
+      "fbox": [
+        7.3,
+        24.1,
+        33.7,
+        42.6
+      ]
+    },
+    {
+      "ch": "쎹",
+      "sIdx": 2,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 57.1,
+      "fbox": [
+        7.3,
+        24.1,
+        33.7,
+        42.6
+      ]
+    },
+    {
+      "ch": "쒱",
+      "sIdx": 10,
+      "part": "jong",
+      "whId": "Jong_T2_ㅇ",
+      "type": "LOW_ON_INK",
+      "ratio": 69.5,
+      "fbox": [
+        10.9,
+        61.7,
+        75,
+        31
+      ]
+    },
+    {
+      "ch": "씨",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T1_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 53.7,
+      "fbox": [
+        10.5,
+        -14.6,
+        31.1,
+        125.5
+      ]
+    },
+    {
+      "ch": "씩",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 66.7,
+      "fbox": [
+        8.2,
+        14.5,
+        31.9,
+        50.5
+      ]
+    },
+    {
+      "ch": "씪",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 66.7,
+      "fbox": [
+        8.2,
+        14.5,
+        31.9,
+        50.5
+      ]
+    },
+    {
+      "ch": "씫",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 56.3,
+      "fbox": [
+        7.8,
+        12.9,
+        34.5,
+        51.9
+      ]
+    },
+    {
+      "ch": "씬",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 58.8,
+      "fbox": [
+        9.7,
+        16.5,
+        31,
+        53.8
+      ]
+    },
+    {
+      "ch": "씭",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 60,
+      "fbox": [
+        8.1,
+        13.6,
+        32.8,
+        51.6
+      ]
+    },
+    {
+      "ch": "씮",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 60,
+      "fbox": [
+        7.9,
+        13.6,
+        33.7,
+        51.6
+      ]
+    },
+    {
+      "ch": "씯",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 66.7,
+      "fbox": [
+        8.2,
+        14.5,
+        31.9,
+        50.5
+      ]
+    },
+    {
+      "ch": "씰",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 42.9,
+      "fbox": [
+        8.2,
+        13.4,
+        31.9,
+        56.1
+      ]
+    },
+    {
+      "ch": "씱",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 64.7,
+      "fbox": [
+        8.2,
+        15.6,
+        31.9,
+        45.1
+      ]
+    },
+    {
+      "ch": "씲",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 52.9,
+      "fbox": [
+        8.1,
+        14.7,
+        32.8,
+        46.2
+      ]
+    },
+    {
+      "ch": "씳",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 60,
+      "fbox": [
+        8.1,
+        13.6,
+        32.8,
+        51.9
+      ]
+    },
+    {
+      "ch": "씵",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 60,
+      "fbox": [
+        7.9,
+        13.6,
+        33.7,
+        51.9
+      ]
+    },
+    {
+      "ch": "씷",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 58.8,
+      "fbox": [
+        7.9,
+        14.7,
+        33.7,
+        46.2
+      ]
+    },
+    {
+      "ch": "씸",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 66.7,
+      "fbox": [
+        8.2,
+        14.5,
+        31.9,
+        50.5
+      ]
+    },
+    {
+      "ch": "씹",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 66.7,
+      "fbox": [
+        8.2,
+        14.5,
+        31.9,
+        50.5
+      ]
+    },
+    {
+      "ch": "씻",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 60,
+      "fbox": [
+        8.1,
+        13.6,
+        32.8,
+        51.6
+      ]
+    },
+    {
+      "ch": "씼",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 56.3,
+      "fbox": [
+        7.8,
+        12.7,
+        34.5,
+        52.7
+      ]
+    },
+    {
+      "ch": "씽",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 66.7,
+      "fbox": [
+        8.2,
+        14.5,
+        31.9,
+        50.5
+      ]
+    },
+    {
+      "ch": "씾",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 60,
+      "fbox": [
+        8.1,
+        13.6,
+        32.8,
+        51.6
+      ]
+    },
+    {
+      "ch": "씿",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 60,
+      "fbox": [
+        7.9,
+        13.6,
+        33.7,
+        51.6
+      ]
+    },
+    {
+      "ch": "앀",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 66.7,
+      "fbox": [
+        8.2,
+        14.5,
+        31.9,
+        50.5
+      ]
+    },
+    {
+      "ch": "앁",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 66.7,
+      "fbox": [
+        8.2,
+        14.5,
+        31.9,
+        50.5
+      ]
+    },
+    {
+      "ch": "앂",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 56.3,
+      "fbox": [
+        7.8,
+        12.7,
+        34.5,
+        52.7
+      ]
+    },
+    {
+      "ch": "앃",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅆ",
+      "type": "LOW_ON_INK",
+      "ratio": 60,
+      "fbox": [
+        8.1,
+        13.6,
+        32.8,
+        51.6
+      ]
+    },
+    {
+      "ch": "앹",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅇ",
+      "type": "LOW_ON_INK",
+      "ratio": 67.5,
+      "fbox": [
+        11.7,
+        19.6,
+        33.5,
+        46.5
+      ]
+    },
+    {
+      "ch": "얱",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅇ",
+      "type": "LOW_ON_INK",
+      "ratio": 67.5,
+      "fbox": [
+        11.7,
+        19.6,
+        33.5,
+        46.5
+      ]
+    },
+    {
+      "ch": "엩",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅇ",
+      "type": "LOW_ON_INK",
+      "ratio": 67.5,
+      "fbox": [
+        11.7,
+        19.6,
+        33.5,
+        46.5
+      ]
+    },
+    {
+      "ch": "옡",
+      "sIdx": 1,
+      "part": "cho",
+      "whId": "Cho_T3_ㅇ",
+      "type": "LOW_ON_INK",
+      "ratio": 68,
+      "fbox": [
+        11.7,
+        19.6,
+        33.5,
+        46.5
+      ]
+    },
+    {
+      "ch": "웽",
+      "sIdx": 7,
+      "part": "jong",
+      "whId": "Jong_T2_ㅇ",
+      "type": "LOW_ON_INK",
+      "ratio": 69.5,
+      "fbox": [
+        10.9,
+        61.7,
+        75,
+        31
+      ]
+    },
+    {
+      "ch": "쟿",
+      "sIdx": 5,
+      "part": "jung",
+      "whId": "Jung_T2_ㅒ",
+      "type": "LOW_ON_INK",
+      "ratio": 57.1,
+      "fbox": [
+        42.6,
+        8,
+        34,
+        52.7
+      ]
+    },
+    {
+      "ch": "쥉",
+      "sIdx": 9,
+      "part": "jong",
+      "whId": "Jong_T2_ㅇ",
+      "type": "LOW_ON_INK",
+      "ratio": 69.5,
+      "fbox": [
+        10.9,
+        61.7,
+        75,
+        31
+      ]
+    },
+    {
+      "ch": "짙",
+      "sIdx": 3,
+      "part": "cho",
+      "whId": "Cho_T3_ㅈ",
+      "type": "LOW_ON_INK",
+      "ratio": 56,
+      "fbox": [
+        4.7,
+        16.8,
+        47.7,
+        50.4
+      ]
+    },
+    {
+      "ch": "짣",
+      "sIdx": 6,
+      "part": "cho",
+      "whId": "Cho_T3_ㅉ",
+      "type": "LOW_ON_INK",
+      "ratio": 20,
+      "fbox": [
+        5.1,
+        5,
+        52,
+        69.1
+      ]
+    },
+    {
+      "ch": "짯",
+      "sIdx": 6,
+      "part": "cho",
+      "whId": "Cho_T3_ㅉ",
+      "type": "LOW_ON_INK",
+      "ratio": 60,
+      "fbox": [
+        6.1,
+        5,
+        52,
+        69.1
+      ]
+    },
+    {
+      "ch": "짱",
+      "sIdx": 6,
+      "part": "cho",
+      "whId": "Cho_T3_ㅉ",
+      "type": "LOW_ON_INK",
+      "ratio": 20,
+      "fbox": [
+        5.1,
+        5,
+        52,
+        69.1
+      ]
+    },
+    {
+      "ch": "짳",
+      "sIdx": 6,
+      "part": "cho",
+      "whId": "Cho_T3_ㅉ",
+      "type": "LOW_ON_INK",
+      "ratio": 42.1,
+      "fbox": [
+        5.1,
+        5,
+        52,
+        69.1
+      ]
+    },
+    {
+      "ch": "짷",
+      "sIdx": 6,
+      "part": "cho",
+      "whId": "Cho_T3_ㅉ",
+      "type": "LOW_ON_INK",
+      "ratio": 63.2,
+      "fbox": [
+        5.1,
+        5.7,
+        52,
+        66.4
+      ]
+    },
+    {
+      "ch": "쨛",
+      "sIdx": 6,
+      "part": "cho",
+      "whId": "Cho_T3_ㅉ",
+      "type": "LOW_ON_INK",
+      "ratio": 20,
+      "fbox": [
+        5.1,
+        5,
+        52,
+        69.1
+      ]
+    },
+    {
+      "ch": "쨧",
+      "sIdx": 6,
+      "part": "cho",
+      "whId": "Cho_T3_ㅉ",
+      "type": "LOW_ON_INK",
+      "ratio": 66.7,
+      "fbox": [
+        6.4,
+        5,
+        52,
+        69.1
+      ]
+    },
+    {
+      "ch": "쨩",
+      "sIdx": 6,
+      "part": "cho",
+      "whId": "Cho_T3_ㅉ",
+      "type": "LOW_ON_INK",
+      "ratio": 20,
+      "fbox": [
+        5.1,
+        5,
+        52,
+        69.1
+      ]
+    },
+    {
+      "ch": "쨫",
+      "sIdx": 6,
+      "part": "cho",
+      "whId": "Cho_T3_ㅉ",
+      "type": "LOW_ON_INK",
+      "ratio": 42.1,
+      "fbox": [
+        5.1,
+        5,
+        52,
+        69.1
+      ]
+    },
+    {
+      "ch": "쨯",
+      "sIdx": 6,
+      "part": "cho",
+      "whId": "Cho_T3_ㅉ",
+      "type": "LOW_ON_INK",
+      "ratio": 63.2,
+      "fbox": [
+        5.1,
+        5.7,
+        52,
+        66.4
+      ]
+    },
+    {
+      "ch": "쩥",
+      "sIdx": 3,
+      "part": "cho",
+      "whId": "Cho_T3_ㅉ",
+      "type": "LOW_ON_INK",
+      "ratio": 42.9,
+      "fbox": [
+        8.1,
+        6.4,
+        34.6,
+        66.4
+      ]
+    },
+    {
+      "ch": "쪆",
+      "sIdx": 3,
+      "part": "cho",
+      "whId": "Cho_T3_ㅉ",
+      "type": "LOW_ON_INK",
+      "ratio": 42.9,
+      "fbox": [
+        8,
+        7.6,
+        35.4,
+        61.7
+      ]
+    },
+    {
+      "ch": "쪌",
+      "sIdx": 3,
+      "part": "cho",
+      "whId": "Cho_T3_ㅉ",
+      "type": "LOW_ON_INK",
+      "ratio": 57.1,
+      "fbox": [
+        8,
+        5.7,
+        35.4,
+        68.8
+      ]
+    },
+    {
+      "ch": "쪝",
+      "sIdx": 3,
+      "part": "cho",
+      "whId": "Cho_T3_ㅉ",
+      "type": "LOW_ON_INK",
+      "ratio": 14.3,
+      "fbox": [
+        8.4,
+        7.7,
+        32.8,
+        63.9
+      ]
+    },
+    {
+      "ch": "쮕",
+      "sIdx": 12,
+      "part": "jong",
+      "whId": "Jong_T2_ㅇ",
+      "type": "LOW_ON_INK",
+      "ratio": 69.5,
+      "fbox": [
+        10.9,
+        61.7,
+        75,
+        31
+      ]
+    },
+    {
+      "ch": "찌",
+      "sIdx": 5,
+      "part": "cho",
+      "whId": "Cho_T1_ㅉ",
+      "type": "LOW_ON_INK",
+      "ratio": 67.7,
+      "fbox": [
+        5.5,
+        -15.5,
+        34.3,
+        124
+      ]
+    },
+    {
+      "ch": "찞",
+      "sIdx": 3,
+      "part": "cho",
+      "whId": "Cho_T3_ㅉ",
+      "type": "LOW_ON_INK",
+      "ratio": 28.6,
+      "fbox": [
+        5.2,
+        5.6,
+        49.3,
+        66.7
+      ]
+    },
+    {
+      "ch": "찞",
+      "sIdx": 6,
+      "part": "cho",
+      "whId": "Cho_T3_ㅉ",
+      "type": "LOW_ON_INK",
+      "ratio": 46.7,
+      "fbox": [
+        5.2,
+        5.6,
+        49.3,
+        66.7
+      ]
+    },
+    {
+      "ch": "췐",
+      "sIdx": 10,
+      "part": "jong",
+      "whId": "Jong_T2_ㄴ",
+      "type": "LOW_ON_INK",
+      "ratio": 67.3,
+      "fbox": [
+        12.7,
+        62.3,
+        75,
+        32.3
+      ]
+    },
+    {
+      "ch": "콮",
+      "sIdx": 8,
+      "part": "jong",
+      "whId": "Jong_T2_ㅍ",
+      "type": "LOW_ON_INK",
+      "ratio": 66.7,
+      "fbox": [
+        18.3,
+        55.7,
+        75,
+        43.6
+      ]
+    },
+    {
+      "ch": "쿞",
+      "sIdx": 9,
+      "part": "jong",
+      "whId": "Jong_T2_ㅍ",
+      "type": "LOW_ON_INK",
+      "ratio": 66.7,
+      "fbox": [
+        18.3,
+        55.7,
+        75,
+        43.6
+      ]
+    },
+    {
+      "ch": "탗",
+      "sIdx": 3,
+      "part": "cho",
+      "whId": "Cho_T3_ㅌ",
+      "type": "LOW_ON_INK",
+      "ratio": 63.5,
+      "fbox": [
+        18.1,
+        15.4,
+        34.5,
+        50.2
+      ]
+    },
+    {
+      "ch": "탛",
+      "sIdx": 3,
+      "part": "cho",
+      "whId": "Cho_T3_ㅌ",
+      "type": "LOW_ON_INK",
+      "ratio": 50,
+      "fbox": [
+        18.1,
+        15.3,
+        34.5,
+        51.1
+      ]
+    },
+    {
+      "ch": "턏",
+      "sIdx": 3,
+      "part": "cho",
+      "whId": "Cho_T3_ㅌ",
+      "type": "LOW_ON_INK",
+      "ratio": 63.5,
+      "fbox": [
+        18.1,
+        15.4,
+        34.5,
+        50.2
+      ]
+    },
+    {
+      "ch": "턓",
+      "sIdx": 3,
+      "part": "cho",
+      "whId": "Cho_T3_ㅌ",
+      "type": "LOW_ON_INK",
+      "ratio": 50,
+      "fbox": [
+        18.1,
+        15.3,
+        34.5,
+        51.1
+      ]
+    },
+    {
+      "ch": "텐",
+      "sIdx": 7,
+      "part": "jong",
+      "whId": "Jong_T1_ㄴ",
+      "type": "LOW_ON_INK",
+      "ratio": 59.5,
+      "fbox": [
+        7.8,
+        49,
+        75,
+        45
+      ]
+    },
+    {
+      "ch": "톈",
+      "sIdx": 8,
+      "part": "jong",
+      "whId": "Jong_T1_ㄴ",
+      "type": "LOW_ON_INK",
+      "ratio": 59.5,
+      "fbox": [
+        7.8,
+        49,
+        75,
+        45
+      ]
+    },
+    {
+      "ch": "퉨",
+      "sIdx": 9,
+      "part": "jong",
+      "whId": "Jong_T2_ㄴ",
+      "type": "LOW_ON_INK",
+      "ratio": 67.3,
+      "fbox": [
+        12.7,
+        62.3,
+        75,
+        32.3
+      ]
+    },
+    {
+      "ch": "퓅",
+      "sIdx": 10,
+      "part": "jong",
+      "whId": "Jong_T2_ㅇ",
+      "type": "LOW_ON_INK",
+      "ratio": 69.5,
+      "fbox": [
+        10.9,
+        61.7,
+        75,
+        31
+      ]
+    }
+  ]
 }

@@ -330,7 +330,7 @@
     </div>
 </div>
 
-<script src="warehouse_centerlines.js?v=20261106_1430"></script>
+<script src="warehouse_centerlines.js?v=20261120_1435"></script>
 <script src="warehouse_bridge.js?v=20261106_1430"></script>
 <script>
 class RenderHarness {
@@ -1733,10 +1733,24 @@ function computeDynamicJamoBounds(img, ci, count, R, info, vType, hasJong) {
         for (let y = barSearchStart; y <= barSearchEnd; y++) {
             if (projY[y] > maxBar) { maxBar = projY[y]; yBar = y; }
         }
+        b.yBar = yBar;
+        // ★ 가로획의 실제 상단(yBarTop)과 하단(yBarBot)을 projY에서 해상도 독립적으로 정밀 측정 (R=150, R=360 동일 동작)
+        let yBarTop = yBar, yBarBot = yBar;
+        const barEdgeThr = maxBar * 0.55;
+        while (yBarTop > minY && projY[yBarTop - 1] >= barEdgeThr) yBarTop--;
+        while (yBarBot < maxY && projY[yBarBot + 1] >= barEdgeThr) yBarBot++;
+        b.yBarTop = yBarTop;
+        b.yBarBot = yBarBot;
+        const clusterGap = Math.max(2, Math.round(R * 0.012));
 
         if (hasJong) {
             let r1Start, r1End, r2Start, r2End;
-            if (isO) {
+            if (info.jung === 'ㅛ') {
+                r1Start = Math.max(minY + 4, Math.round(yBarTop - H * 0.13));
+                r1End = Math.max(r1Start + 2, Math.round(yBarTop - H * 0.05));
+                r2Start = Math.min(maxY - 4, Math.round(yBarBot + H * 0.04));
+                r2End = Math.min(maxY - 2, Math.round(yBarBot + H * 0.14));
+            } else if (isO) {
                 r1Start = Math.max(minY + 4, Math.round(yBar - H * 0.20));
                 r1End = Math.max(r1Start + 2, Math.round(yBar - H * 0.12));
                 r2Start = Math.min(maxY - 4, Math.round(yBar + H * 0.06));
@@ -1746,8 +1760,13 @@ function computeDynamicJamoBounds(img, ci, count, R, info, vType, hasJong) {
                 r1End = Math.max(r1Start + 2, Math.round(yBar - H * 0.03));
                 r2Start = Math.min(maxY - 4, Math.round(yBar + H * 0.05));
                 r2End = Math.min(maxY - 2, Math.round(yBar + H * 0.15));
+            } else if (info.jung === 'ㅠ') {
+                r1Start = Math.max(minY + 4, Math.round(yBar - H * 0.10));
+                r1End = Math.max(r1Start + 2, Math.round(yBar - H * 0.03));
+                r2Start = Math.min(maxY - 4, Math.round(yBarBot + H * 0.08));
+                r2End = Math.min(maxY - 2, Math.round(yBarBot + H * 0.19));
             } else {
-                // ㅜ, ㅠ: horizontal bar is at the top of the vowel
+                // ㅜ: horizontal bar is at the top of the vowel
                 r1Start = Math.max(minY + 4, Math.round(yBar - H * 0.10));
                 r1End = Math.max(r1Start + 2, Math.round(yBar - H * 0.03));
                 r2Start = Math.min(maxY - 4, Math.round(yBar + H * 0.11));
@@ -1755,25 +1774,60 @@ function computeDynamicJamoBounds(img, ci, count, R, info, vType, hasJong) {
             }
             let y1 = Math.round((r1Start + r1End) * 0.5), min1 = 1e9;
             if (isO) {
-                const oScanStart = Math.round(minX + (maxX - minX) * 0.28);
-                const oScanEnd = Math.round(minX + (maxX - minX) * 0.72);
-                const yOTop = Math.max(minY + 20, Math.round(yBar - H * 0.12));
-                const yOBot = Math.max(yOTop + 2, Math.round(yBar - H * 0.03));
+                const oScanStart = Math.round(minX + (maxX - minX) * (info.jung === 'ㅛ' ? 0.25 : 0.28));
+                const oScanEnd = Math.round(minX + (maxX - minX) * (info.jung === 'ㅛ' ? 0.78 : 0.72));
+                const yOBot = (info.jung === 'ㅛ')
+                    ? Math.max(minY + 4, yBarTop - 1)
+                    : Math.max(minY + 22, Math.round(yBar - H * 0.03));
+                const yOTop = (info.jung === 'ㅛ')
+                    ? Math.max(minY + Math.round(H * 0.05), Math.min(yOBot - 2, Math.round(yBarTop - H * 0.085)))
+                    : Math.max(minY + 20, Math.round(yBar - H * 0.12));
                 let bestOX = Math.round((minX + maxX) * 0.5), maxOSum = 0;
+                const oCols = [];
                 for (let x = oScanStart; x <= oScanEnd; x++) {
                     let sum = 0;
                     for (let y = yOTop; y <= yOBot; y++) {
                         if (img[(y * W + ci * R + x) * 4 + 3] > 50) sum++;
                     }
+                    oCols.push({ x, sum });
                     if (sum > maxOSum) { maxOSum = sum; bestOX = x; }
                 }
                 b.stemX_O = bestOX;
-                const stemBand = Math.max(5, Math.round(R * 0.065));
-                const r1ScanEnd = Math.max(r1End, Math.round(yBar - H * 0.08));
+                // ★ ㅛ는 세로 기둥이 2개: yBarTop 바로 위 밴드에서 좌·우 두 기둥을 군집으로 분리 검출(stemXs_O)하고 choY2 스캔 시 두 기둥을 모두 제외한다.
+                if (info.jung === 'ㅛ' && maxOSum >= 2) {
+                    const thrO = maxOSum * 0.35;
+                    const oClusters = [];
+                    let curOC = null;
+                    oCols.forEach(c => {
+                        if (c.sum >= thrO) {
+                            if (curOC && c.x - curOC.last <= clusterGap) { curOC.last = c.x; curOC.w += c.sum; curOC.wx += c.x * c.sum; }
+                            else { curOC = { last: c.x, w: c.sum, wx: c.x * c.sum }; oClusters.push(curOC); }
+                        }
+                    });
+                    const minSep = R * 0.08;
+                    const sortedOC = oClusters.map(c => ({ x: c.wx / c.w, w: c.w })).sort((p, q) => q.w - p.w);
+                    let pairO = null;
+                    for (let i = 0; i < sortedOC.length && !pairO; i++) {
+                        for (let j = i + 1; j < sortedOC.length; j++) {
+                            if (Math.abs(sortedOC[i].x - sortedOC[j].x) >= minSep) {
+                                pairO = [sortedOC[i].x, sortedOC[j].x].sort((p, q) => p - q);
+                                break;
+                            }
+                        }
+                    }
+                    if (pairO) {
+                        b.stemXs_O = pairO;
+                        b.stemX_O = (pairO[0] + pairO[1]) * 0.5;
+                    }
+                }
+                const stemBand = Math.max(4, Math.round(R * 0.06));
+                const r1ScanEnd = Math.max(r1End, yBarTop - Math.max(2, Math.round(H * 0.025)));
                 for (let y = r1Start; y <= r1ScanEnd; y++) {
                     let rowNonStem = 0;
                     for (let x = minX; x <= maxX; x++) {
-                        if (Math.abs(x - bestOX) <= stemBand) continue;
+                        if (b.stemXs_O) {
+                            if (Math.abs(x - b.stemXs_O[0]) <= stemBand || Math.abs(x - b.stemXs_O[1]) <= stemBand) continue;
+                        } else if (Math.abs(x - bestOX) <= stemBand) continue;
                         if (img[(y * W + ci * R + x) * 4 + 3] > 50) rowNonStem++;
                     }
                     if (rowNonStem <= min1) { min1 = rowNonStem; y1 = y; }
@@ -1793,10 +1847,10 @@ function computeDynamicJamoBounds(img, ci, count, R, info, vType, hasJong) {
             b.jongY1 = y2; b.jongY2 = maxY;
 
             if (info.jung === 'ㅜ' || info.jung === 'ㅠ') {
-                const uScanStart = Math.round(minX + (maxX - minX) * 0.35);
-                const uScanEnd = Math.round(minX + (maxX - minX) * 0.85);
-                const yUTop = yBar + Math.max(2, Math.round(H * 0.03));
-                const yUBot = b.jongY1 - Math.max(2, Math.round(H * 0.02));
+                const uScanStart = Math.round(minX + (maxX - minX) * 0.28);
+                const uScanEnd = Math.round(minX + (maxX - minX) * 0.82);
+                const yUTop = yBarBot + 1;
+                const yUBot = Math.min(maxY - 2, Math.max(yUTop + Math.max(2, Math.round(H * 0.03)), b.jongY1 - 1));
                 const uCols = [];
                 let maxUCol = 0;
                 for (let x = uScanStart; x <= uScanEnd; x++) {
@@ -1807,33 +1861,42 @@ function computeDynamicJamoBounds(img, ci, count, R, info, vType, hasJong) {
                     uCols.push({ x, sum });
                     if (sum > maxUCol) maxUCol = sum;
                 }
-                // ★ ㅠ는 세로 기둥이 2개: 피크 열 평균을 내면 두 기둥 사이 빈 곳이 되어 stemBotY_U가 가로획 바로 아래로 눌림.
-                //   열 합이 큰 구간을 군집으로 묶어 좌·우 기둥을 따로 찾는다 (stemXs_U / stemBotsY_U).
-                if (info.jung === 'ㅠ' && maxUCol >= 3) {
-                    const thr = maxUCol * 0.45;
+                // ★ ㅠ는 세로 기둥이 2개: yBarBot 바로 아래 밴드에서 좌·우 기둥을 군집으로 분리 검출 (stemXs_U / stemBotsY_U).
+                if (info.jung === 'ㅠ' && maxUCol >= 2) {
+                    const thr = maxUCol * 0.35;
                     const clusters = [];
                     let curC = null;
                     uCols.forEach(c => {
                         if (c.sum >= thr) {
-                            if (curC && c.x - curC.last <= 4) { curC.last = c.x; curC.w += c.sum; curC.wx += c.x * c.sum; }
+                            if (curC && c.x - curC.last <= clusterGap) { curC.last = c.x; curC.w += c.sum; curC.wx += c.x * c.sum; }
                             else { curC = { last: c.x, w: c.sum, wx: c.x * c.sum }; clusters.push(curC); }
                         }
                     });
-                    if (clusters.length >= 2) {
-                        const two = clusters.sort((p, q) => q.w - p.w).slice(0, 2).map(c => c.wx / c.w).sort((p, q) => p - q);
+                    const minSepU = R * 0.08;
+                    const sortedUC = clusters.map(c => ({ x: c.wx / c.w, w: c.w })).sort((p, q) => q.w - p.w);
+                    let two = null;
+                    for (let i = 0; i < sortedUC.length && !two; i++) {
+                        for (let j = i + 1; j < sortedUC.length; j++) {
+                            if (Math.abs(sortedUC[i].x - sortedUC[j].x) >= minSepU) {
+                                two = [sortedUC[i].x, sortedUC[j].x].sort((p, q) => p - q);
+                                break;
+                            }
+                        }
+                    }
+                    if (two) {
                         const maxScanY2 = Math.min(maxY, b.jongY1 - 1);
                         const bots = two.map(sx => {
                             const cX2 = Math.round(sx);
-                            let bot = yBar;
-                            for (let y = yBar; y <= maxScanY2; y++) {
+                            let bot = yBarBot;
+                            for (let y = yBarBot; y <= maxScanY2; y++) {
                                 let hasInk = false;
-                                for (let dx = -3; dx <= 3; dx++) {
+                                for (let dx = -2; dx <= 2; dx++) {
                                     if (img[(y * W + ci * R + cX2 + dx) * 4 + 3] > 60) { hasInk = true; break; }
                                 }
                                 if (hasInk) bot = y;
-                                else if (y > yBar + 12) break;
+                                else if (y > yBarBot + Math.max(4, Math.round(H * 0.05))) break;
                             }
-                            return bot;
+                            return Math.max(bot, Math.min(maxScanY2, yBarBot + Math.max(4, Math.round(H * 0.055))));
                         });
                         b.stemXs_U = two;
                         b.stemBotsY_U = bots;
@@ -1929,6 +1992,80 @@ function computeDynamicJamoBounds(img, ci, count, R, info, vType, hasJong) {
                 const peakCols = uCols.filter(c => c.sum >= maxUCol * 0.85);
                 if (peakCols.length) {
                     b.stemX_U = (peakCols[0].x + peakCols[peakCols.length - 1].x) * 0.5;
+                }
+            }
+        } else if (!hasJong && info.jung === 'ㅛ') {
+            const oScanStart = Math.round(minX + (maxX - minX) * 0.25);
+            const oScanEnd = Math.round(minX + (maxX - minX) * 0.78);
+            const yOTop = Math.max(b.choY2 + 2, yBar - Math.round(H * 0.22));
+            const yOBot = Math.max(yOTop + 2, yBar - Math.max(3, Math.round(H * 0.04)));
+            const oCols = [];
+            let maxOCol = 0;
+            for (let x = oScanStart; x <= oScanEnd; x++) {
+                let sum = 0;
+                for (let y = yOTop; y <= yOBot; y++) {
+                    if (img[(y * W + ci * R + x) * 4 + 3] > 50) sum++;
+                }
+                oCols.push({ x, sum });
+                if (sum > maxOCol) maxOCol = sum;
+            }
+            if (maxOCol >= 2) {
+                const thrO = maxOCol * 0.35;
+                const oClusters = [];
+                let curOC = null;
+                oCols.forEach(c => {
+                    if (c.sum >= thrO) {
+                        if (curOC && c.x - curOC.last <= 4) { curOC.last = c.x; curOC.w += c.sum; curOC.wx += c.x * c.sum; }
+                        else { curOC = { last: c.x, w: c.sum, wx: c.x * c.sum }; oClusters.push(curOC); }
+                    }
+                });
+                const minSep = R * 0.08;
+                const sortedOC = oClusters.map(c => ({ x: c.wx / c.w, w: c.w })).sort((p, q) => q.w - p.w);
+                for (let i = 0; i < sortedOC.length && !b.stemXs_O; i++) {
+                    for (let j = i + 1; j < sortedOC.length; j++) {
+                        if (Math.abs(sortedOC[i].x - sortedOC[j].x) >= minSep) {
+                            b.stemXs_O = [sortedOC[i].x, sortedOC[j].x].sort((p, q) => p - q);
+                            b.stemX_O = (b.stemXs_O[0] + b.stemXs_O[1]) * 0.5;
+                            break;
+                        }
+                    }
+                }
+            }
+        } else if (!hasJong && info.jung === 'ㅠ') {
+            const uScanStart = Math.round(minX + (maxX - minX) * 0.25);
+            const uScanEnd = Math.round(minX + (maxX - minX) * 0.80);
+            const yUTop = yBar + Math.max(2, Math.round(H * 0.04));
+            const yUBot = maxY - Math.max(2, Math.round(H * 0.03));
+            const uCols = [];
+            let maxUCol = 0;
+            for (let x = uScanStart; x <= uScanEnd; x++) {
+                let sum = 0;
+                for (let y = yUTop; y <= yUBot; y++) {
+                    if (img[(y * W + ci * R + x) * 4 + 3] > 50) sum++;
+                }
+                uCols.push({ x, sum });
+                if (sum > maxUCol) maxUCol = sum;
+            }
+            if (maxUCol >= 2) {
+                const thrU = maxUCol * 0.35;
+                const uClusters = [];
+                let curUC = null;
+                uCols.forEach(c => {
+                    if (c.sum >= thrU) {
+                        if (curUC && c.x - curUC.last <= 4) { curUC.last = c.x; curUC.w += c.sum; curUC.wx += c.x * c.sum; }
+                        else { curUC = { last: c.x, w: c.sum, wx: c.x * c.sum }; uClusters.push(curUC); }
+                    }
+                });
+                const minSep = R * 0.08;
+                const sortedUC = uClusters.map(c => ({ x: c.wx / c.w, w: c.w })).sort((p, q) => q.w - p.w);
+                for (let i = 0; i < sortedUC.length && !b.stemXs_U; i++) {
+                    for (let j = i + 1; j < sortedUC.length; j++) {
+                        if (Math.abs(sortedUC[i].x - sortedUC[j].x) >= minSep) {
+                            b.stemXs_U = [sortedUC[i].x, sortedUC[j].x].sort((p, q) => p - q);
+                            b.stemX_U = (b.stemXs_U[0] + b.stemXs_U[1]) * 0.5;
+                            break;
+                        }
+                    }
                 }
             }
         }
@@ -2038,10 +2175,13 @@ function computeDynamicJamoBounds(img, ci, count, R, info, vType, hasJong) {
             while (curY < maxStemBot && img[(curY * W + ci * R + stem1X_V) * 4 + 3] > 60) curY++;
             if (curY > yTopHalf) stem1BotY = curY;
         }
+        b.stem1TopY = stem1TopY;
+        b.stem1BotY = stem1BotY;
 
         // 3) 곁점(ㅏ,ㅐ,ㅑ,ㅒ 우측 곁점 및 ㅓ,ㅔ,ㅕ,ㅖ 좌측 곁점)의 Y좌표 배열(ticks_R / ticks_L)과 좌측 끝점(tickLeftX_L) 정밀 검출
         const yTickS = Math.round(stem1TopY + R * (hasJong ? 0.085 : 0.11));
-        const yTickLimit = hasJong ? Math.min(ySplit - Math.round(R * 0.02), Math.round(stem1TopY + (yTopHalf - stem1TopY) * 0.88)) : Math.round(stem1TopY + (stem1BotY - stem1TopY) * 0.90);
+        const effStemBot = hasJong ? Math.max(yTopHalf, stem1BotY) : stem1BotY;
+        const yTickLimit = hasJong ? Math.min(effStemBot - Math.round(R * 0.02), Math.round(stem1TopY + (effStemBot - stem1TopY) * 0.90)) : Math.round(stem1TopY + (stem1BotY - stem1TopY) * 0.90);
         const yTickE = Math.max(yTickS + 2, yTickLimit);
         const minBandRun = Math.max(2, Math.round(R * 0.009));
         const minBandLen = Math.max(2, Math.round(R * 0.008));
@@ -2171,13 +2311,21 @@ function computeDynamicJamoBounds(img, ci, count, R, info, vType, hasJong) {
             }
         }
 
-        // 4) 초성·중성 수직 분할벽(splitX) 검출 (좌측 곁점 Y대역 제외하여 초성 우측 끝과 정확히 분리)
+        // 4) 초성·중성 수직 분할벽(splitX) 검출 (좌측 곁점 Y대역 제외 + 쌍자음 ㄲ/ㄸ/ㅃ/ㅆ/ㅉ 내부 골짜기 오검출 원천 차단)
         let xSplit = Math.round(minX + (maxX - minX) * 0.55);
         let minXVal = 1e9;
-        const xStartRatio = isLeftTickVowel ? (isDoubleVertVowel ? 0.42 : 0.48) : ((isDoubleCho || isWideCho) ? 0.46 : 0.46);
-        const xEndRatio = isDoubleVertVowel ? 0.56 : (isWideCho ? 0.68 : (isLeftTickVowel ? 0.64 : 0.62));
-        const xStart = Math.round(minX + (maxX - minX) * xStartRatio);
-        const xEnd = Math.min(stem1Left - 1, Math.max(xStart + 2, Math.round(minX + (maxX - minX) * xEndRatio)));
+        const xStartRatio = isDoubleCho ? (isDoubleVertVowel ? 0.50 : 0.62) : (isLeftTickVowel ? (isDoubleVertVowel ? 0.42 : 0.48) : 0.46);
+        const xEndRatio = isDoubleCho ? (isDoubleVertVowel ? 0.72 : 0.85) : (isDoubleVertVowel ? 0.56 : (isWideCho ? 0.68 : (isLeftTickVowel ? 0.64 : 0.62)));
+        let xEnd = Math.min(stem1Left - 1, Math.round(minX + (maxX - minX) * xEndRatio));
+        if (isDoubleCho && isLeftTickVowel && b.tickLeftX_L !== undefined) {
+            xEnd = Math.min(xEnd, b.tickLeftX_L + Math.max(1, Math.round(R * 0.01)));
+        }
+        let xStart = Math.round(minX + (maxX - minX) * xStartRatio);
+        if (isDoubleCho) {
+            xStart = Math.max(xStart, xEnd - Math.round(R * 0.14));
+        }
+        xStart = Math.min(xStart, Math.max(minX + 2, xEnd - 2));
+        xEnd = Math.max(xStart + 2, xEnd);
         const yUpperEnd = hasJong ? Math.max(minY + 10, ySplit - 2) : maxY;
         const tickBandHalf = Math.max(3, Math.round(R * 0.032));
         for (let x = xStart; x <= xEnd; x++) {
@@ -2231,7 +2379,7 @@ function computeDynamicJamoBounds(img, ci, count, R, info, vType, hasJong) {
                 }
             }
             if (rowAll > 0) {
-                if ((rowCore === 0 || rLeft > minX + (xSplit - minX) * 0.45) && choYTop === R && y < minY + Math.round(R * 0.22)) continue;
+                if (rowCore === 0 && choYTop === R && y < minY + Math.round(R * 0.22)) continue;
                 if (y < choYTop) choYTop = y;
                 if (y > choYBot) choYBot = y;
                 if (rLeft < choXLeft) choXLeft = rLeft;
@@ -2308,13 +2456,14 @@ function computeDynamicJamoBounds(img, ci, count, R, info, vType, hasJong) {
         }
         b.stemX_C = stemX;
 
-        // splitX는 기둥 1의 좌측에서 최소 계곡 탐색 (기둥 1을 침범하거나 두 기둥 사이 골짜기로 빠지지 않도록 상한 제한)
+        // splitX는 기둥 1의 좌측에서 최소 계곡 탐색 (가로획 yBarC 위쪽의 초성 대역만 스캔하여 ㅟ/ㅢ/ㅝ/ㅞ 가로획 오염 및 쌍자음 내부 계곡 오검출 원천 차단)
+        const ySplitScanEnd = Math.round(minY + Hc * (hasJong ? 0.34 : 0.42));
         let minXVal = 1e9, xSplit = stemX - Math.max(4, Math.round(R * 0.03));
-        const xStart = Math.round(minX + Wc * 0.38);
+        const xStart = Math.max(Math.round(minX + Wc * (isDoubleV ? 0.42 : 0.54)), stemX - Math.round(R * 0.14));
         const xEnd = stemX - Math.max(3, Math.round(R * 0.015));
         for (let x = xEnd; x >= xStart; x--) {
             let colSum = 0;
-            for (let y = minY; y <= yTopHalf; y++) {
+            for (let y = minY; y <= ySplitScanEnd; y++) {
                 if (img[(y * W + ci * R + x) * 4 + 3] > 50) colSum++;
             }
             if (colSum < minXVal) { minXVal = colSum; xSplit = x; }
@@ -2323,7 +2472,7 @@ function computeDynamicJamoBounds(img, ci, count, R, info, vType, hasJong) {
         b.splitX = xSplit;
 
         let choX1 = R, choX2 = 0;
-        for (let y = minY; y <= yTopHalf; y++) {
+        for (let y = minY; y <= ySplitScanEnd; y++) {
             for (let x = minX; x <= xSplit; x++) {
                 if (img[(y * W + ci * R + x) * 4 + 3] > 50) {
                     if (x < choX1) choX1 = x;
@@ -2350,30 +2499,7 @@ function computeDynamicJamoBounds(img, ci, count, R, info, vType, hasJong) {
         }
         b.yBarC = yBarC;
 
-        if (isU) {
-            const yStart = Math.min(maxY - 4, yBarC + Math.max(3, Math.round(Hc * 0.05)));
-            const yEnd = hasJong ? Math.min(maxY, (b.jongY1 || maxY)) : maxY;
-            const xRightLimit = Math.max(minX + 8, xSplit - 2);
-            let stemX_U = Math.round(minX + (xRightLimit - minX) * 0.5), maxStemRun = -1;
-            let stemBot = yStart;
-            const uRuns = [];
-            for (let x = minX + 2; x <= xRightLimit; x++) {
-                let run = 0, lastY = yStart;
-                for (let y = yStart; y <= yEnd; y++) {
-                    if (img[(y * W + ci * R + x) * 4 + 3] > 50) { run++; lastY = y; }
-                }
-                uRuns.push({ x, run, lastY });
-                if (run > maxStemRun) { maxStemRun = run; stemBot = lastY; }
-            }
-            if (maxStemRun >= 4) {
-                const peakRuns = uRuns.filter(r => r.run >= maxStemRun * 0.85);
-                if (peakRuns.length) {
-                    stemX_U = Math.round((peakRuns[0].x + peakRuns[peakRuns.length - 1].x) * 0.5);
-                }
-                b.stemX_U = stemX_U;
-                b.stemBotY_U = stemBot;
-            }
-        } else if (isO) {
+        if (isO) {
             const yEndO = Math.max(minY + 8, yBarC - Math.max(3, Math.round(Hc * 0.04)));
             const yStartO = Math.max(minY + 4, yBarC - Math.round(Hc * (hasJong ? 0.16 : 0.20)));
             const xLeftO = Math.round(minX + (xSplit - minX) * 0.18);
@@ -2463,16 +2589,46 @@ function computeDynamicJamoBounds(img, ci, count, R, info, vType, hasJong) {
             b.jungY2 = yJong;
             b.jongY1 = yJong; b.jongY2 = maxY;
         }
+        // ★ isU(ㅝ, ㅞ, ㅟ) 세로 기둥 검출: 반드시 b.jongY1 확정 후 yBarC 바로 아래에서 연속 잉크만 추적 (ㅅ/ㅈ/ㅊ 받침 오검출 원천 차단)
+        if (isU) {
+            const yStartU = Math.min(maxY - 4, yBarC + Math.max(2, Math.round(Hc * 0.03)));
+            const yEndU = hasJong ? Math.min(maxY, b.jongY1 - 1) : maxY;
+            const xRightLimit = Math.max(minX + 8, xSplit - Math.max(3, Math.round(R * 0.03)));
+            let stemX_U = Math.round(minX + (xRightLimit - minX) * 0.5), maxStemRun = -1;
+            let stemBot = yStartU;
+            const uRuns = [];
+            if (yEndU > yStartU + 2) {
+                for (let x = minX + 2; x <= xRightLimit; x++) {
+                    let run = 0, lastY = yStartU, gap = 0;
+                    for (let y = yStartU; y <= yEndU; y++) {
+                        if (img[(y * W + ci * R + x) * 4 + 3] > 50) { run++; lastY = y; gap = 0; }
+                        else { gap++; if (gap >= 2) break; }
+                    }
+                    uRuns.push({ x, run, lastY });
+                    if (run > maxStemRun) { maxStemRun = run; stemBot = lastY; }
+                }
+            }
+            if (maxStemRun >= 3) {
+                const peakRuns = uRuns.filter(r => r.run >= maxStemRun * 0.85);
+                if (peakRuns.length) {
+                    stemX_U = Math.round((peakRuns[0].x + peakRuns[peakRuns.length - 1].x) * 0.5);
+                }
+                b.stemX_U = stemX_U;
+                b.stemBotY_U = stemBot;
+            }
+        }
         if (info.jung === 'ㅘ' || info.jung === 'ㅙ' || info.jung === 'ㅝ' || info.jung === 'ㅞ') {
             const yBotV = hasJong ? b.jongY1 : maxY;
             let tyStart = Math.round(minY + (yBotV - minY) * 0.22);
             let tyEnd = Math.round(minY + (yBotV - minY) * 0.80);
-            let tx1 = stemX + Math.max(8, Math.round(R * 0.04));
-            let tx2 = isDoubleStem && b.stem2X_C ? (b.stem2X_C - Math.max(8, Math.round(R * 0.04))) : maxX;
+            const stemPad = Math.max(2, Math.round(R * 0.022));
+            let tx1 = stemX + stemPad;
+            let tx2 = isDoubleStem && b.stem2X_C ? (b.stem2X_C - stemPad) : maxX;
             if (info.jung === 'ㅝ' || info.jung === 'ㅞ') {
-                tyStart = Math.max(tyStart, yBarC + Math.max(4, Math.round(Hc * 0.05)));
+                tyStart = Math.max(tyStart, yBarC + Math.max(3, Math.round(Hc * 0.04)));
+                tyEnd = Math.max(tyStart + 5, yBotV - Math.max(2, Math.round(R * 0.015)));
                 tx1 = Math.max(xSplit - Math.round(R * 0.05), stemX - Math.round(R * 0.16));
-                tx2 = stemX - Math.max(8, Math.round(R * 0.04));
+                tx2 = stemX - stemPad;
             }
             if (tx2 > tx1 + 2 && tyEnd > tyStart + 4) {
                 let bestY = -1, maxRow = 2;
@@ -3491,7 +3647,7 @@ const Engine = {
             e.norm.forEach((st2, idx2) => {
                 const sx2 = Math.abs(st2[st2.length - 1][0] - st2[0][0]) * b[2];
                 const sy2 = Math.abs(st2[st2.length - 1][1] - st2[0][1]) * b[3];
-                if (e.part === 'jung' && sy2 < 2.2 && sx2 <= 18.0 && sx2 > sy2 * 1.5) horizTickIndices.push(idx2);
+                if (e.part === 'jung' && e.subPart !== 'jung_h' && e.vType !== 'H' && sy2 < 4.5 && sx2 <= 20.0 && sx2 > sy2 * 1.4) horizTickIndices.push(idx2);
                 if (e.part === 'jung' && (e.vType === 'V' || e.subPart === 'jung_v') && sy2 > 12.0 && sy2 > sx2 * 2.5) vertStemIndices.push(idx2);
             });
             e.norm.forEach((st, si) => {
@@ -3519,15 +3675,16 @@ const Engine = {
                 const splitX0 = jb ? jb.splitX / s : 55;
                 const isCLeftJung = (jb && jb.vType === 'C' && e.part === 'jung' && minSmpX < splitX0 - 8);
                 const strokeSpan = Math.hypot(spanX, spanY);
-                const isVertJungTick = (e.subPart === 'jung_h' || e.vType === 'H') && e.part === 'jung' && spanX < 2.0 && spanY > 3.5;
+                const isVertJungTick = (e.subPart === 'jung_h' || e.vType === 'H') && e.part === 'jung' && spanX < 6.0 && spanY > 3.0 && spanY >= spanX * 0.9;
                 const tickRank = horizTickIndices.indexOf(si);
                 const stemRank = vertStemIndices.indexOf(si);
                 const isShortHorizTick = (tickRank >= 0);
                 const whStr = (e.whId || e.char || '');
                 const isDoubleChoEntry = (e.part === 'cho' && ['ㄲ', 'ㄸ', 'ㅃ', 'ㅆ', 'ㅉ'].some(c => whStr.includes(c)));
+                const isChoHorizBar = (e.part === 'cho' && spanX > spanY * 2.0 && spanY < 3.5);
                 const maxShiftX = isShortHorizTick ? 1.5 : ((isVertJungTick && jb && (jb.stemX_U !== undefined || jb.stemX_O !== undefined)) ? 1.5 : (isDoubleChoEntry ? 1.2 : (e.part === 'cho' ? 1.4 : (e.part === 'single' ? 2.2 : Math.min(4.5, Math.max(2.5, strokeSpan * 0.45))))));
                 const isHorizBar = (e.part === 'jung' && spanY < 2.5 && spanX > 18.0);
-                const maxShiftY = isVertJungTick ? Math.min(2.0, strokeSpan * 0.3) : (isShortHorizTick ? 1.5 : (((isCLeftJung && spanX > spanY) || isHorizBar) ? 10.0 : (isDoubleChoEntry ? 1.2 : (e.part === 'cho' ? 1.2 : (e.part === 'single' ? 2.2 : Math.min(3.5, Math.max(2.2, strokeSpan * 0.45)))))));
+                const maxShiftY = isVertJungTick ? Math.min(2.0, strokeSpan * 0.3) : (isShortHorizTick ? 1.5 : (((isCLeftJung && spanX > spanY) || isHorizBar) ? 10.0 : (isChoHorizBar ? 5.0 : (isDoubleChoEntry ? 1.2 : (e.part === 'cho' ? 1.2 : (e.part === 'single' ? 2.2 : Math.min(3.5, Math.max(2.2, strokeSpan * 0.45))))))));
                 const choY2 = jb ? jb.choY2 / s : ((e.vType === 'H') ? 39.5 : 55);
                 const jungY1 = jb ? jb.jungY1 / s : 35;
                 const jungY2 = jb ? jb.jungY2 / s : ((e.jongChar === 'ㄴ') ? 70 : 61);
@@ -3563,22 +3720,46 @@ const Engine = {
                     }
                 }
                 let forceShiftY = null;
+                let tickForceShiftX = null;
                 if (isShortHorizTick && jb) {
                     const midStY = b[1] + st[Math.floor(st.length * 0.5)][1] * b[3];
                     let rawShift = null;
-                    if (jb.ticks_R && jb.ticks_R.length && ['ㅏ', 'ㅑ', 'ㅐ', 'ㅒ'].some(v => whStr.includes(v))) {
+                    const isRightTickV = jb.ticks_R && jb.ticks_R.length && ['ㅏ', 'ㅑ', 'ㅐ', 'ㅒ'].some(v => whStr.includes(v));
+                    const isLeftTickV = jb.ticks_L && jb.ticks_L.length && ['ㅓ', 'ㅕ', 'ㅔ', 'ㅖ'].some(v => whStr.includes(v));
+                    if (isRightTickV) {
                         const targetTickY = jb.ticks_R[Math.min(tickRank, jb.ticks_R.length - 1)];
                         rawShift = (targetTickY / s) - midStY;
-                    } else if (jb.ticks_L && jb.ticks_L.length && ['ㅓ', 'ㅕ', 'ㅔ', 'ㅖ'].some(v => whStr.includes(v))) {
+                        // 우측 곁점 X를 stem1 우측과 정렬 (특히 ㅐ/ㅒ 이중 세로기둥 사이 정중앙 안착)
+                        if (jb.stem1Right !== undefined) {
+                            const curLeftX = b[0] + Math.min(st[0][0], st[st.length - 1][0]) * b[2];
+                            const curRightX = b[0] + Math.max(st[0][0], st[st.length - 1][0]) * b[2];
+                            if (vertStemIndices.length >= 2 && jb.stemX_V !== undefined) {
+                                const targetMidX = ((jb.stem1X_V ?? jb.stem1Right) + jb.stemX_V) * 0.5 / s;
+                                const curMidX = (curLeftX + curRightX) * 0.5;
+                                tickForceShiftX = Math.max(-8.0, Math.min(8.0, targetMidX - curMidX));
+                            } else {
+                                const targetStartX = (jb.stem1Right / s) - 1.0;
+                                tickForceShiftX = Math.max(-6.0, Math.min(6.0, targetStartX - curLeftX));
+                            }
+                        }
+                    } else if (isLeftTickV) {
                         const targetTickY = jb.ticks_L[Math.min(tickRank, jb.ticks_L.length - 1)];
                         rawShift = (targetTickY / s) - midStY;
+                        // 좌측 곁점 X를 stem1 좌측 끝과 정렬 (stem1 이동량과 동기화)
+                        if (jb.stem1Left !== undefined) {
+                            const curRightX = b[0] + Math.max(st[0][0], st[st.length - 1][0]) * b[2];
+                            const targetEndX = (jb.stem1Left / s) + 1.0;
+                            tickForceShiftX = Math.max(-8.0, Math.min(8.0, targetEndX - curRightX));
+                        }
                     } else if (jb.tickY_C !== undefined && ['ㅘ', 'ㅙ', 'ㅝ', 'ㅞ'].some(v => whStr.includes(v))) {
                         rawShift = (jb.tickY_C / s) - midStY;
                     }
                     if (rawShift !== null) {
-                        let clamped = Math.max(-3.5, Math.min(3.5, rawShift));
-                        if (jb.hasJong && (midStY + clamped > choY2 + 1.0)) {
-                            clamped = Math.max(-3.5, Math.min(1.0, choY2 - midStY));
+                        const maxRange = 14.0;
+                        let clamped = Math.max(-maxRange, Math.min(maxRange, rawShift));
+                        const maxTickY = jb.hasJong ? Math.max(choY2 + 1.0, ((jb.stem1BotY ? jb.stem1BotY / s : jongY1) - 1.5)) : 92;
+                        if (jb.hasJong && (midStY + clamped > maxTickY)) {
+                            clamped = Math.max(-maxRange, Math.min(maxRange, maxTickY - midStY));
                         }
                         forceShiftY = clamped;
                     }
@@ -3651,7 +3832,7 @@ const Engine = {
                 if (forceShiftX !== null) {
                     cur = [forceShiftX, 0];
                 } else if (forceShiftY !== null) {
-                    cur = [0, forceShiftY];
+                    cur = [tickForceShiftX ?? 0, forceShiftY];
                 } else {
                     let best = sc(0, 0);
                     for (let gy = -maxShiftY; gy <= maxShiftY; gy += 2) {
@@ -3689,8 +3870,8 @@ const Engine = {
                 const avgX = (e.so[0][0] + e.so[1][0]) * 0.5;
                 e.so[2][0] = avgX;
                 e.so[3][0] = avgX;
-                e.so[2][1] = Math.max(-1.5, Math.min(1.5, e.so[2][1]));
-                e.so[3][1] = Math.max(-1.5, Math.min(1.5, e.so[3][1]));
+                e.so[2][1] = Math.max(-5.0, Math.min(5.0, e.so[2][1]));
+                e.so[3][1] = Math.max(-5.0, Math.min(5.0, e.so[3][1]));
             } else if ((e.part === 'cho' || e.part === 'single') && (eWh.includes('ㅃ') || e.norm.length === 8) && e.so.length === 8) {
                 const avgX1 = (e.so[0][0] + e.so[1][0]) * 0.5;
                 const avgX2 = (e.so[4][0] + e.so[5][0]) * 0.5;
@@ -3698,54 +3879,249 @@ const Engine = {
                 e.so[3][0] = avgX1;
                 e.so[6][0] = avgX2;
                 e.so[7][0] = avgX2;
-                e.so[2][1] = Math.max(-1.5, Math.min(1.5, e.so[2][1]));
-                e.so[3][1] = Math.max(-1.5, Math.min(1.5, e.so[3][1]));
-                e.so[6][1] = Math.max(-1.5, Math.min(1.5, e.so[6][1]));
-                e.so[7][1] = Math.max(-1.5, Math.min(1.5, e.so[7][1]));
+                e.so[2][1] = Math.max(-5.0, Math.min(5.0, e.so[2][1]));
+                e.so[3][1] = Math.max(-5.0, Math.min(5.0, e.so[3][1]));
+                e.so[6][1] = Math.max(-5.0, Math.min(5.0, e.so[6][1]));
+                e.so[7][1] = Math.max(-5.0, Math.min(5.0, e.so[7][1]));
             }
         });
-        // ★ 받침 있는 ㅠ: (1) 박스 높이를 창고 본래 높이로 복원, (2) 검출된 좌·우 기둥 x에 두 세로획을 각각 정렬.
+        // ★ ㅠ / ㅛ / ㅗ 세로 기둥 정밀 정렬 & 가로획·초성·종성 경계 안전 여백 확보
         (this.jamoEntries || []).forEach(e => {
-            if (!(e.part === 'jung' && e.whId && e.whId.includes('ㅠ') && e.hasJong && e.box && e.fbox)) return;
+            if (!(e.part === 'jung' && e.whId && (e.whId.includes('ㅠ') || e.whId.includes('ㅛ') || e.whId.includes('ㅗ')) && e.box && e.fbox)) return;
             const jb = fitDynBounds[e.ci];
-            // 두 기둥을 검출한 경우: 높이는 위 jung 단계(botLimit=실제 기둥 끝)가 정한 값을 신뢰 — 글자마다 기둥 길이가 다름(육: 긺, 율: 짧음).
-            // 검출 실패 시에만 창고 본래 높이로 복원.
-            if (!jb) return;
+            if (!jb || !e.so) return;
             const bb = e.fbox;
-            if (!jb.stemXs_U) {
-                e.fbox[3] = Math.max(e.fbox[3], e.box[3]);
-            } else if (e.so) {
-                e.norm.forEach((st, si) => {
-                    if (si === 0) return;
+            const isYu = e.whId.includes('ㅠ');
+            const isSingleO = e.whId.includes('ㅗ');
+
+            if (isSingleO) {
+                // ★ ㅗ: 단일 세로 기둥(si=0)을 실제 stemX_O에 정렬하고 가로획(si=1)을 yBar에 안착
+                if (jb.stemX_O !== undefined && e.norm[0] && e.norm[0].length) {
+                    const st = e.norm[0];
                     const mid = st[Math.floor(st.length * 0.5)];
                     const curX = bb[0] + mid[0] * bb[2];
-                    let best = null;
-                    jb.stemXs_U.forEach(v => { const tx = v / s; if (best === null || Math.abs(tx - curX) < Math.abs(best - curX)) best = tx; });
-                    if (best !== null) e.so[si][0] = Math.max(-14, Math.min(14, best - curX));
-                });
-            }
-            if (!e.so) return;
-            // ★ [옵션 1] 종성(받침) 윗선과의 안전 여백 정밀 확보:
-            // 3번 획(왼쪽 기둥 점획)과 4번 획(오른쪽 기둥)이 종성 머리/윗선과 물리적으로 충돌하거나 겹치지 않도록,
-            // 종성 시작선(jongTopLimit) 직전(최소 3.8~4.2 유닛 위)에서 부드럽게 수필 회봉으로 마무리되도록 Y오프셋을 조정.
-            const jongEntry = (this.jamoEntries || []).find(x => x.ci === e.ci && x.part === 'jong');
-            let jongTopLimit = jb.jongY1 / s;
-            if (jongEntry && jongEntry.fbox) {
-                const minJongNormY = Math.min(...jongEntry.norm.flat().map(p => p[1]));
-                const jongActualTopY = jongEntry.fbox[1] + minJongNormY * jongEntry.fbox[3] + (jongEntry.so && jongEntry.so[0] ? jongEntry.so[0][1] : 0);
-                jongTopLimit = Math.min(jongTopLimit, jongActualTopY);
-            }
-            [1, 2].forEach(si => {
-                if (!e.norm[si]) return;
-                const st = e.norm[si];
-                const endPt = st[st.length - 1];
-                const minGap = (si === 1) ? 4.2 : 3.8;
-                e.so[si][1] = Math.min(0, e.so[si][1]);
-                const curEndY = bb[1] + endPt[1] * bb[3] + e.so[si][1];
-                if (jongTopLimit - curEndY < minGap) {
-                    e.so[si][1] -= (minGap - (jongTopLimit - curEndY));
+                    const tx = jb.stemX_O / s;
+                    e.so[0][0] = Math.max(-20, Math.min(20, tx - curX));
                 }
+                const barY = (jb.yBar !== undefined) ? (jb.yBar / s) : (bb[1] + e.norm[1][0][1] * bb[3] + e.so[1][1]);
+                if (jb.yBar !== undefined && e.norm[1] && e.norm[1].length) {
+                    const barMidY = bb[1] + e.norm[1][Math.floor(e.norm[1].length * 0.5)][1] * bb[3];
+                    e.so[1][1] = Math.max(-12, Math.min(12, barY - barMidY));
+                }
+                if (e.hasJong && e.norm[0] && e.norm[0].length >= 2) {
+                    const barTopY = (jb.yBarTop !== undefined) ? (jb.yBarTop / s) : (barY - 2.0);
+                    const choBotY = jb.choY2 / s;
+                    const targetBotY = barTopY - 0.3;
+                    const targetTopY = Math.min(choBotY + 0.3, targetBotY - 3.8);
+                    e.norm = e.norm.map(st => st.map(p => [...p]));
+                    const st = e.norm[0];
+                    e.so[0][1] = 0;
+                    const nPts = st.length;
+                    const u0 = st[0][1], u1 = st[nPts - 1][1];
+                    const uSpan = Math.max(0.01, u1 - u0);
+                    const stemH = targetBotY - targetTopY;
+                    const midUX = st[Math.floor(nPts * 0.5)][0];
+                    const maxDxNorm = (stemH * 0.25) / Math.max(1, bb[2]);
+                    for (let pi = 0; pi < nPts; pi++) {
+                        const frac = (st[pi][1] - u0) / uSpan;
+                        const desiredY = targetTopY + frac * stemH;
+                        st[pi][1] = (desiredY - bb[1]) / Math.max(1, bb[3]);
+                        const dxFromMid = st[pi][0] - midUX;
+                        if (Math.abs(dxFromMid) > maxDxNorm) {
+                            st[pi][0] = midUX + Math.sign(dxFromMid) * maxDxNorm;
+                        }
+                    }
+                }
+                return;
+            }
+
+            if (isYu) {
+                if (e.hasJong && !jb.stemXs_U) {
+                    e.fbox[3] = Math.max(e.fbox[3], e.box[3]);
+                }
+                // 1) 좌·우 두 기둥을 1:1 순서대로(si=1→좌, si=2→우) 검출된 stemXs_U에 정렬 (같은 기둥 중복 붕괴 원천 차단)
+                if (jb.stemXs_U && jb.stemXs_U.length === 2) {
+                    [1, 2].forEach(si => {
+                        if (!e.norm[si]) return;
+                        const st = e.norm[si];
+                        const mid = st[Math.floor(st.length * 0.5)];
+                        const curX = bb[0] + mid[0] * bb[2];
+                        const tx = jb.stemXs_U[si - 1] / s;
+                        e.so[si][0] = Math.max(-18, Math.min(18, tx - curX));
+                    });
+                }
+                if (!e.hasJong) return;
+
+                // 2) 가로획(si=0)을 실제 궁서체 yBar 중심에 정밀 안착
+                const barY = (jb.yBar !== undefined) ? (jb.yBar / s) : (bb[1] + e.norm[0][0][1] * bb[3] + e.so[0][1]);
+                if (jb.yBar !== undefined && e.norm[0] && e.norm[0].length) {
+                    const barMidY = bb[1] + e.norm[0][Math.floor(e.norm[0].length * 0.5)][1] * bb[3];
+                    e.so[0][1] = Math.max(-12, Math.min(12, barY - barMidY));
+                }
+
+                // 3) 세로획(si=1, 2) 상단은 가로획 하단(yBarBot) 아래로 유지하고, 하단은 종성 윗선(jongTopLimit - minGap) 위로 정밀 클램핑
+                const barBotY = (jb.yBarBot !== undefined) ? (jb.yBarBot / s) : (barY + 2.0);
+                const jongEntry = (this.jamoEntries || []).find(x => x.ci === e.ci && x.part === 'jong');
+                let jongTopLimit = jb.jongY1 / s;
+                if (jongEntry && jongEntry.fbox) {
+                    const minJongNormY = Math.min(...jongEntry.norm.flat().map(p => p[1]));
+                    const jongActualTopY = jongEntry.fbox[1] + minJongNormY * jongEntry.fbox[3] + (jongEntry.so && jongEntry.so[0] ? jongEntry.so[0][1] : 0);
+                    jongTopLimit = Math.min(jongTopLimit, jongActualTopY);
+                }
+                e.norm = e.norm.map(st => st.map(p => [...p]));
+                [1, 2].forEach(si => {
+                    if (!e.norm[si] || e.norm[si].length < 2) return;
+                    const st = e.norm[si];
+                    const minStartY = barBotY + 0.6;
+                    const minGap = (si === 1) ? 3.2 : 3.0;
+                    const stemBotLimit = (jb.stemBotsY_U && jb.stemBotsY_U[si - 1] !== undefined)
+                        ? (jb.stemBotsY_U[si - 1] / s - 0.6)
+                        : (jongTopLimit - minGap);
+                    // 오른쪽 기둥(si=2)이 ㄴ 등 받침 옆으로 길게 내려가는 경우(stemBotLimit > jongTopLimit + 3) 실제 기둥 끝을 존중
+                    let maxEndY = (si === 2 && stemBotLimit > jongTopLimit + 3.0)
+                        ? stemBotLimit
+                        : Math.min(jongTopLimit - minGap, stemBotLimit);
+                    if (maxEndY < minStartY + 3.2 && jongTopLimit - minStartY >= 4.2) {
+                        maxEndY = Math.min(jongTopLimit - 1.5, minStartY + 4.0);
+                    }
+                    const targetTopY = Math.min(minStartY, maxEndY - 3.2);
+                    const targetBotY = Math.max(targetTopY + 3.2, maxEndY);
+                    e.so[si][1] = 0;
+                    const nPts = st.length;
+                    const u0 = st[0][1], u1 = st[nPts - 1][1];
+                    const uSpan = Math.max(0.01, u1 - u0);
+                    const stemH = targetBotY - targetTopY;
+                    const midUX = st[Math.floor(nPts * 0.5)][0];
+                    const maxDxNorm = (stemH * 0.22) / Math.max(1, bb[2]);
+                    for (let pi = 0; pi < nPts; pi++) {
+                        const frac = (st[pi][1] - u0) / uSpan;
+                        const desiredY = targetTopY + frac * stemH;
+                        st[pi][1] = (desiredY - bb[1]) / Math.max(1, bb[3]);
+                        // 짧은 세로 기둥 압축 시 과도한 사선 왜곡 방지
+                        const dxFromMid = st[pi][0] - midUX;
+                        if (Math.abs(dxFromMid) > maxDxNorm) {
+                            st[pi][0] = midUX + Math.sign(dxFromMid) * maxDxNorm;
+                        }
+                    }
+                });
+            } else {
+                // ★ ㅛ: 좌·우 두 세로 기둥(si=0→좌, si=1→우) 1:1 정렬 + 초성 하단~가로획 상단 사이로 수직 정밀 배치
+                if (jb.stemXs_O && jb.stemXs_O.length === 2) {
+                    [0, 1].forEach(si => {
+                        if (!e.norm[si]) return;
+                        const st = e.norm[si];
+                        const mid = st[Math.floor(st.length * 0.5)];
+                        const curX = bb[0] + mid[0] * bb[2];
+                        const tx = jb.stemXs_O[si] / s;
+                        e.so[si][0] = Math.max(-20, Math.min(20, tx - curX));
+                    });
+                }
+                const barY = (jb.yBar !== undefined) ? (jb.yBar / s) : (bb[1] + e.norm[2][0][1] * bb[3] + e.so[2][1]);
+                if (jb.yBar !== undefined && e.norm[2] && e.norm[2].length) {
+                    const barMidY = bb[1] + e.norm[2][Math.floor(e.norm[2].length * 0.5)][1] * bb[3];
+                    e.so[2][1] = Math.max(-12, Math.min(12, barY - barMidY));
+                }
+                if (e.hasJong) {
+                    const barTopY = (jb.yBarTop !== undefined) ? (jb.yBarTop / s) : (barY - 2.0);
+                    const choBotY = jb.choY2 / s;
+                    const targetBotY = barTopY - 0.3;
+                    const targetTopY = Math.min(choBotY + 0.3, targetBotY - 3.6);
+                    e.norm = e.norm.map(st => st.map(p => [...p]));
+                    [0, 1].forEach(si => {
+                        if (!e.norm[si] || e.norm[si].length < 2) return;
+                        const st = e.norm[si];
+                        e.so[si][1] = 0;
+                        const nPts = st.length;
+                        const u0 = st[0][1], u1 = st[nPts - 1][1];
+                        const uSpan = Math.max(0.01, u1 - u0);
+                        const stemH = targetBotY - targetTopY;
+                        const midUX = st[Math.floor(nPts * 0.5)][0];
+                        const maxDxNorm = (stemH * 0.25) / Math.max(1, bb[2]);
+                        for (let pi = 0; pi < nPts; pi++) {
+                            const frac = (st[pi][1] - u0) / uSpan;
+                            const desiredY = targetTopY + frac * stemH;
+                            st[pi][1] = (desiredY - bb[1]) / Math.max(1, bb[3]);
+                            const dxFromMid = st[pi][0] - midUX;
+                            if (Math.abs(dxFromMid) > maxDxNorm) {
+                                st[pi][0] = midUX + Math.sign(dxFromMid) * maxDxNorm;
+                            }
+                        }
+                    });
+                }
+            }
+        });
+        // ★ 복합모음(ㅘ·ㅙ·ㅚ·ㅝ·ㅞ·ㅟ·ㅢ) jung_h(가로모음 파트) 가로획 yBarC 정밀 안착 + 세로 기둥(ㅗ/ㅜ) 연결 정합
+        (this.jamoEntries || []).forEach(e => {
+            if (!(e.part === 'jung' && e.subPart === 'jung_h' && e.fbox && e.so)) return;
+            const jb = fitDynBounds[e.ci];
+            if (!jb || jb.yBarC === undefined) return;
+            const bb = e.fbox;
+            const barY = jb.yBarC / s;
+            const wh = e.whId || e.char || '';
+            const isO_C = ['ㅘ', 'ㅙ', 'ㅚ'].some(v => wh.includes(v));
+            const isU_C = ['ㅝ', 'ㅞ', 'ㅟ'].some(v => wh.includes(v));
+
+            // 1) 가로획(barSi)을 실제 yBarC에 정밀 안착
+            let barSi = -1;
+            e.norm.forEach((st, si) => {
+                if (!st || st.length < 2) return;
+                const sx = Math.abs(st[st.length - 1][0] - st[0][0]) * bb[2];
+                const sy = Math.abs(st[st.length - 1][1] - st[0][1]) * bb[3];
+                if (sx > sy * 1.4) barSi = si;
             });
+            if (barSi >= 0) {
+                const st = e.norm[barSi];
+                const midY = bb[1] + st[Math.floor(st.length * 0.5)][1] * bb[3];
+                e.so[barSi][1] = Math.max(-10, Math.min(10, barY - midY));
+            }
+
+            // 2) 세로 기둥(stemSi) 정밀 정렬 및 가로획 직결
+            let stemSi = -1;
+            e.norm.forEach((st, si) => {
+                if (si === barSi || !st || st.length < 2) return;
+                stemSi = si;
+            });
+            if (stemSi >= 0 && (isO_C || isU_C)) {
+                e.norm = e.norm.map(st => st.map(p => [...p]));
+                const st = e.norm[stemSi];
+                if (isO_C) {
+                    if (jb.stemX_O !== undefined) {
+                        const midX = bb[0] + st[Math.floor(st.length * 0.5)][0] * bb[2];
+                        e.so[stemSi][0] = Math.max(-14, Math.min(14, (jb.stemX_O / s) - midX));
+                    }
+                    if (jb.hasJong) {
+                        const choBotY = jb.choY2 / s;
+                        const targetBotY = barY + 0.2;
+                        const targetTopY = Math.min(targetBotY - 4.0, Math.max(choBotY + 0.5, targetBotY - 9.5));
+                        e.so[stemSi][1] = 0;
+                        const u0 = st[0][1], u1 = st[st.length - 1][1];
+                        const uSpan = Math.max(0.01, u1 - u0);
+                        for (let pi = 0; pi < st.length; pi++) {
+                            const frac = (st[pi][1] - u0) / uSpan;
+                            const desiredY = targetTopY + frac * (targetBotY - targetTopY);
+                            st[pi][1] = (desiredY - bb[1]) / Math.max(1, bb[3]);
+                        }
+                    }
+                } else if (isU_C) {
+                    if (jb.stemX_U !== undefined) {
+                        const midX = bb[0] + st[Math.floor(st.length * 0.5)][0] * bb[2];
+                        e.so[stemSi][0] = Math.max(-14, Math.min(14, (jb.stemX_U / s) - midX));
+                    }
+                    const targetTopY = barY + 0.6;
+                    const maxBot = jb.hasJong
+                        ? Math.min((jb.jongY1 / s) - 1.5, jb.stemBotY_U ? (jb.stemBotY_U / s) : (jb.jongY1 / s) - 1.5)
+                        : (jb.stemBotY_U ? (jb.stemBotY_U / s) : Math.min(jb.maxY / s, targetTopY + 14));
+                    const targetBotY = Math.max(targetTopY + 4.0, maxBot);
+                    e.so[stemSi][1] = 0;
+                    const u0 = st[0][1], u1 = st[st.length - 1][1];
+                    const uSpan = Math.max(0.01, u1 - u0);
+                    for (let pi = 0; pi < st.length; pi++) {
+                        const frac = (st[pi][1] - u0) / uSpan;
+                        const desiredY = targetTopY + frac * (targetBotY - targetTopY);
+                        st[pi][1] = (desiredY - bb[1]) / Math.max(1, bb[3]);
+                    }
+                }
+            }
         });
         this.fitKey = key;
     },
@@ -4037,8 +4413,10 @@ const Engine = {
                 if (!pts || pts.length < 4) return;
                 const ci = Math.floor(pts[Math.floor(pts.length / 2)][0] / 100);
                 if (ci < 0 || ci >= count) return;
-                const isLoop = Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 4.5;
                 const meta = (this.strokeMeta && this.strokeMeta[s]) || { part: 'single', subPart: 'single', vType: 'V', hasJong: false, jongChar: '' };
+                let strokePathLen = 0;
+                for (let pi = 1; pi < pts.length; pi++) strokePathLen += Math.hypot(pts[pi][0] - pts[pi - 1][0], pts[pi][1] - pts[pi - 1][1]);
+                const isLoop = meta.part !== 'jung' && strokePathLen > 14 && Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 4.5;
                 if (isLoop) {
                     let sMinX = 1e9, sMaxX = -1e9, sMinY = 1e9, sMaxY = -1e9;
                     pts.forEach(p => {
@@ -4129,7 +4507,8 @@ const Engine = {
                     const barY100 = (jbForTick.yBarC * 100) / R;
                     if (barY100 < yEndLimit100) yEndLimit100 = barY100;
                 }
-                if (meta.hasJong && meta.part !== 'jong' && isEndingDownV && pTail1[1] > 40) {
+                const isYuYoVert = (meta.part === 'jung' && meta.vType === 'H' && ((meta.whId || '').includes('ㅠ') || (meta.whId || '').includes('ㅛ')) && isEndingDownV);
+                if (meta.hasJong && meta.part !== 'jong' && isEndingDownV && pTail1[1] > 40 && !isYuYoVert) {
                     const yTopPx = Math.round(work[0][1] * R / 100);
                     const yRefPx = Math.max(yTopPx + 9, Math.round(Math.min(40, (work[0][1] + pTail1[1]) * 0.45) * R / 100));
                     let curX = Math.round((work[Math.floor(work.length * 0.45)][0] - ci * 100) * R / 100);
@@ -4152,7 +4531,15 @@ const Engine = {
                     const maxScanLy = Math.round((meta.jongChar === 'ㄴ' ? 74 : 67) * R / 100);
                     let minRw = stemW, minLy = startScanLy;
                     let endLy = maxScanLy;
-                    const pinchCheckLy = Math.round((meta.vType === 'H' ? 48 : 50) * R / 100);
+                    const jbPinch = dynBounds[ci];
+                    const defaultPinchLy = Math.round((meta.vType === 'H' ? 48 : 50) * R / 100);
+                    const pinchCheckLy = (meta.vType !== 'H' && jbPinch && jbPinch.jongY1)
+                        ? Math.max(defaultPinchLy, Math.round(jbPinch.jongY1 - R * 0.035))
+                        : defaultPinchLy;
+                    const leftTickYsPx = [];
+                    if (jbPinch && jbPinch.ticks_L) jbPinch.ticks_L.forEach(ty => leftTickYsPx.push(ty));
+                    if (jbPinch && jbPinch.tickY_C !== undefined && ['ㅝ', 'ㅞ'].some(v => (meta.whId || '').includes(v))) leftTickYsPx.push(jbPinch.tickY_C);
+                    const tickIgnoreBand = Math.round(R * 0.045);
                     for (let ly = startScanLy; ly <= maxScanLy; ly++) {
                         let l = 0, r = 0;
                         while (l < 48 && alphaAt(ci, curX - l, ly) > 80) l++;
@@ -4162,7 +4549,8 @@ const Engine = {
                             endLy = ly - 1;
                             break;
                         }
-                        if (ly >= pinchCheckLy) {
+                        const nearLeftTick = leftTickYsPx.some(ty => Math.abs(ly - ty) <= tickIgnoreBand);
+                        if (ly >= pinchCheckLy && !nearLeftTick) {
                             if (rw > 0 && rw <= minRw) { minRw = rw; minLy = ly; }
                             if (minRw <= stemW * 0.72 && (rw > minRw * 1.55 + 4 || l > stemW * 0.92)) {
                                 endLy = (ly - minLy <= 10) ? minLy : (ly - 2);
@@ -4218,6 +4606,69 @@ const Engine = {
 
                 const sliced = work.slice(iStart, iEnd + 1);
                 if (sliced.length >= Math.max(4, Math.floor(work.length * 0.45))) {
+                    // ★ 일반화 보정: 획의 기필부·중간부·수필부 어느 지점이든 잉크 외곽선 밖(alpha < 80)에 이탈해 있으면
+                    //   Voronoi의 exitedInk(+600) 페널티로 인접 획에 픽셀을 빼앗기거나 미채움이 발생하므로(예: '진'·'찐'·'찌'·'시'·'좌'),
+                    //   전 구간의 이탈 점을 법선 방향 실제 잉크 중심으로 정밀 안착시킨 뒤 미세 평활화한다.
+                    {
+                        const nSl = sliced.length;
+                        const snappedFlags = new Uint8Array(nSl);
+                        for (let si0 = 0; si0 < nSl; si0++) {
+                            const pt0 = sliced[si0];
+                            const lx0 = (pt0[0] - ci * 100) * R / 100, ly0 = pt0[1] * R / 100;
+                            if (alphaAt(ci, lx0, ly0) < 80) {
+                                const pPrev = sliced[Math.max(0, si0 - 2)];
+                                const pNext = sliced[Math.min(nSl - 1, si0 + 2)];
+                                const sdx = pNext[0] - pPrev[0], sdy = pNext[1] - pPrev[1];
+                                const sdl = Math.hypot(sdx, sdy) || 1;
+                                const pnx = -sdy / sdl, pny = sdx / sdl;
+                                let bestD = null;
+                                for (let d = 1; d <= 18; d++) {
+                                    for (const sg of [1, -1]) {
+                                        const tx = lx0 + pnx * d * sg, ty = ly0 + pny * d * sg;
+                                        if (alphaAt(ci, tx, ty) >= 110) {
+                                            let dEnd = d;
+                                            while (dEnd < d + 12 && alphaAt(ci, lx0 + pnx * (dEnd + 1) * sg, ly0 + pny * (dEnd + 1) * sg) >= 110) dEnd++;
+                                            bestD = ((d + dEnd) * 0.5) * sg;
+                                            break;
+                                        }
+                                    }
+                                    if (bestD !== null) break;
+                                }
+                                if (bestD !== null) {
+                                    const candX = pt0[0] + (pnx * bestD) * 100 / R;
+                                    const candY = pt0[1] + (pny * bestD) * 100 / R;
+                                    const jbSnap = dynBounds[ci];
+                                    let allowed = true;
+                                    if (jbSnap) {
+                                        const cY2 = jbSnap.choY2 * 100 / R;
+                                        const jY1 = jbSnap.jongY1 * 100 / R;
+                                        if (meta.part === 'cho' && meta.hasJong && candY > cY2 + 1.0) allowed = false;
+                                        if (meta.part === 'jong' && meta.hasJong && candY < jY1 - 1.5) allowed = false;
+                                    }
+                                    if (allowed) {
+                                        pt0[0] = candX;
+                                        pt0[1] = candY;
+                                        snappedFlags[si0] = 1;
+                                    }
+                                }
+                            }
+                        }
+                        // 안착된 점들의 미세 급꺾임 방지를 위한 1회 경량 평활화
+                        if (snappedFlags.some(v => v === 1) && nSl >= 5) {
+                            const copyX = sliced.map(p => p[0]);
+                            const copyY = sliced.map(p => p[1]);
+                            for (let si0 = 1; si0 < nSl - 1; si0++) {
+                                if (snappedFlags[si0] || snappedFlags[si0 - 1] || snappedFlags[si0 + 1]) {
+                                    const nx0 = copyX[si0 - 1] * 0.25 + copyX[si0] * 0.5 + copyX[si0 + 1] * 0.25;
+                                    const ny0 = copyY[si0 - 1] * 0.25 + copyY[si0] * 0.5 + copyY[si0 + 1] * 0.25;
+                                    if (alphaAt(ci, (nx0 - ci * 100) * R / 100, ny0 * R / 100) >= 80) {
+                                        sliced[si0][0] = nx0;
+                                        sliced[si0][1] = ny0;
+                                    }
+                                }
+                            }
+                        }
+                    }
                     const isSingleSeg = (sliced[0][7] === sliced[sliced.length - 1][7]);
                     // (c) 기필(시작점)이 잉크 머리 끝보다 안쪽에서 시작하면 기필 역방향으로 연장
                     {
@@ -4235,7 +4686,7 @@ const Engine = {
                         let stemXList = [];
                         this.strokes.forEach((stOther, sOther) => {
                             const mOther = this.strokeMeta && this.strokeMeta[sOther];
-                            if (mOther && mOther.ci === ci && mOther.part === 'jung' && stOther.length >= 4) {
+                            if (mOther && mOther.ci === ci && mOther.part === 'jung' && mOther.subPart !== 'jung_h' && stOther.length >= 4) {
                                 const stDy = stOther[stOther.length - 1][1] - stOther[0][1];
                                 const stDx = stOther[stOther.length - 1][0] - stOther[0][0];
                                 if (stDy > Math.abs(stDx) * 1.5 && stDy > 15) {
@@ -4253,6 +4704,10 @@ const Engine = {
                             const lx100 = sx - ci * 100;
                             if (meta.part === 'jong' && sy < jongY1 - 0.5) break;
                             if (meta.part === 'jung' && meta.subPart === 'jung_h' && sy < choY2 - 0.5) break;
+                            if (meta.part === 'jung' && meta.vType === 'H' && Math.abs(dy) > Math.abs(dx)) {
+                                if ((meta.whId || '').includes('ㅠ') && jb && jb.yBar !== undefined && sy < jb.yBar * 100 / R + 1.5) break;
+                                if ((meta.whId || '').includes('ㅛ') && sy < choY2 + 0.5) break;
+                            }
                             // ★ 이중모음 사이 가로획 및 세로모음 우측 곁점: 첫 번째 기둥 좌측으로 역방향 관통 원천 차단 (단, 좌측 곁점 모음 ㅓ/ㅕ/ㅔ/ㅖ/ㅝ/ㅞ는 tickLeftX_L까지 허용)
                             if (meta.part === 'jung' && Math.abs(dx) > Math.abs(dy) * 1.5) {
                                 if (isLeftTickJung && (first[0] - ci * 100) < firstStemX) {
@@ -4307,7 +4762,7 @@ const Engine = {
                         let stemXList = [];
                         this.strokes.forEach((stOther, sOther) => {
                             const mOther = this.strokeMeta && this.strokeMeta[sOther];
-                            if (mOther && mOther.ci === ci && mOther.part === 'jung' && stOther.length >= 4) {
+                            if (mOther && mOther.ci === ci && mOther.part === 'jung' && mOther.subPart !== 'jung_h' && stOther.length >= 4) {
                                 const stDy = stOther[stOther.length - 1][1] - stOther[0][1];
                                 const stDx = stOther[stOther.length - 1][0] - stOther[0][0];
                                 if (stDy > Math.abs(stDx) * 1.5 && stDy > 15) {
@@ -4319,16 +4774,24 @@ const Engine = {
                         stemXList.sort((a, b) => a - b);
                         const firstStemX = stemXList.length > 0 ? stemXList[0] : ((jb && (jb.stemX_C || jb.stemX_V)) ? (jb.stemX_C || jb.stemX_V) * 100 / R : (splitX + 12));
                         const isChoBottomH = (meta.part === 'cho' && isLastH && (meta.vType === 'V') && last[1] > 35 && ['ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅌ', 'ㅍ'].some(c => (meta.whId || '').includes(c)));
-                        const maxSteps = isChoBottomH ? Math.max(28.0, Math.ceil(firstStemX - last[0]) + 3) : 13.0;
+                        const choBottomRightLimit = (jb && jb.tickLeftX_L !== undefined)
+                            ? (jb.tickLeftX_L * 100 / R - 0.8)
+                            : ((jb && jb.stem1Left !== undefined) ? (jb.stem1Left * 100 / R - 0.5) : (firstStemX - 0.5));
+                        const isYuYoVertPost = (meta.part === 'jung' && meta.vType === 'H' && isLastV && ((meta.whId || '').includes('ㅠ') || (meta.whId || '').includes('ㅛ')));
+                        const isJungVertStem = (meta.part === 'jung' && isLastV && (meta.vType === 'V' || meta.subPart === 'jung_v'));
+                        const isLeftTickJungH = (meta.part === 'jung' && meta.subPart !== 'jung_h' && isLastH && ['ㅓ', 'ㅕ', 'ㅔ', 'ㅖ', 'ㅝ', 'ㅞ'].some(v => (meta.whId || '').includes(v)));
+                        const maxSteps = isChoBottomH ? Math.max(18.0, Math.ceil(choBottomRightLimit - last[0]) + 3) : (isYuYoVertPost && meta.hasJong ? 3.0 : (isJungVertStem ? 24.0 : 13.0));
                         let curEy = last[1];
                         for (let step = 1.0; step <= maxSteps; step += 1.0) {
                             const ex = last[0] + tx * step;
                             let ey = isChoBottomH ? (curEy + ty * 1.0) : (last[1] + ty * step);
                             if (ey > yEndLimit100) break;
+                            if (isYuYoVertPost && (meta.whId || '').includes('ㅛ') && jb && jb.yBar !== undefined && ey > jb.yBar * 100 / R - 1.5) break;
                             const lx100 = ex - ci * 100;
+                            if (isLeftTickJungH && lx100 > firstStemX - 1.5) break;
                             if (meta.part === 'cho') {
                                 if (isChoBottomH) {
-                                    if (lx100 > firstStemX - 0.5) break;
+                                    if (lx100 > choBottomRightLimit) break;
                                 } else if ((meta.vType === 'C' || meta.vType === 'V') && lx100 > splitX - 0.5) {
                                     break;
                                 }
@@ -4367,9 +4830,17 @@ const Engine = {
                             }
                             if (alphaAt(ci, lx, ly) < 64) break;
                             const rw = perpRunAt(ci, lx, ly, nx, ny);
-                            if (!isChoBottomH && rw > refW * (isLastH ? 1.65 : 1.80)) break;
+                            // ★ 세로모음 기둥(isJungVertStem)은 곁점 T자 접합부에서 rw가 순간 넓어지므로 폭 제한으로 조기 중단하지 않고 기둥 끝까지 연장
+                            if (!isChoBottomH && !isJungVertStem && rw > refW * (isLastH ? 1.65 : 1.80)) break;
                             curEy = ey;
                             sliced.push([ex, ey, last[2], 1.0, last[4], last[5], last[6], last[7]]);
+                        }
+                        // ★ 좌측 곁점(ㅓ, ㅕ, ㅔ, ㅖ, ㅝ, ㅞ)이 첫 번째 세로기둥 중심을 넘어 관통한 경우 기둥 좌측 경계에서 정밀 절단 (번짐 원천 차단)
+                        if (isLeftTickJungH && sliced.length > 4) {
+                            const maxTickRight = firstStemX - 1.2;
+                            while (sliced.length > 4 && (sliced[sliced.length - 1][0] - ci * 100) > maxTickRight) {
+                                sliced.pop();
+                            }
                         }
                     }
                     const nS = sliced.length;
@@ -4522,7 +4993,10 @@ const Engine = {
                     if (minDEnd < w[k2] * 1.55 && pu[bestB] >= 0.08 && pu[bestB] <= 1.00) {
                         const dot = Math.abs(ptx[a1] * ptx[bestB] + pty[a1] * pty[bestB]);
                         if (dot < 0.65) {
-                            const minCutJ = a1 - Math.max(2, Math.floor((a1 - a0) * 0.35));
+                            const isJungT = (metaK[k1].part === 'jung' && metaK[k2].part === 'jung');
+                            const maxRetractFrac = isJungT ? 0.55 : 0.35;
+                            const stopMult = isJungT ? 1.15 : 0.92;
+                            const minCutJ = a1 - Math.max(2, Math.floor((a1 - a0) * maxRetractFrac));
                             let cutJ = a1;
                             while (cutJ > minCutJ) {
                                 let dToK2 = 1e9;
@@ -4530,7 +5004,7 @@ const Engine = {
                                     const d = Math.hypot(px[cutJ] - px[jb], py[cutJ] - py[jb]);
                                     if (d < dToK2) dToK2 = d;
                                 }
-                                if (dToK2 < w[k2] * 0.92) cutJ--; else break;
+                                if (dToK2 < w[k2] * stopMult) cutJ--; else break;
                             }
                             for (let j = cutJ + 1; j <= a1; j++) {
                                 px[j] = px[cutJ]; py[j] = py[cutJ];
@@ -4551,10 +5025,10 @@ const Engine = {
                             const d = Math.hypot(px[b0] - px[ja], py[b0] - py[ja]);
                             if (d < minDStart) { minDStart = d; bestA = ja; }
                         }
-                        if (minDStart < w[k1] * 1.55 && pu[bestA] >= 0.20 && pu[bestA] <= 1.00) {
+                        if (minDStart < w[k1] * 0.95 && pu[bestA] >= 0.20 && pu[bestA] <= 1.00) {
                             const dot = Math.abs(ptx[b0] * ptx[bestA] + pty[b0] * pty[bestA]);
                             if (dot < 0.75) {
-                                const maxCutB = b0 + Math.max(2, Math.floor((b1 - b0) * 0.35));
+                                const maxCutB = b0 + Math.max(2, Math.floor((b1 - b0) * 0.30));
                                 let cutB = b0;
                                 while (cutB < maxCutB) {
                                     let dToK1 = 1e9;
@@ -4562,7 +5036,7 @@ const Engine = {
                                         const d = Math.hypot(px[cutB] - px[ja], py[cutB] - py[ja]);
                                         if (d < dToK1) dToK1 = d;
                                     }
-                                    if (dToK1 < w[k1] * 0.88) cutB++; else break;
+                                    if (dToK1 < w[k1] * 0.65) cutB++; else break;
                                 }
                                 if (cutB > b0) {
                                     for (let j = b0; j < cutB; j++) {
@@ -4643,14 +5117,26 @@ const Engine = {
                     const jb = dynBounds[ci];
                     if (jb) {
                         if (jb.vType === 'H') {
-                            if (mk.part === 'cho' && ly > jb.choY2 + 3) dist += 1e7;
+                            let uStemBotLocal = null;
+                            if (jb.stemXs_U && jb.stemBotsY_U) {
+                                for (let ui = 0; ui < jb.stemXs_U.length; ui++) {
+                                    if (Math.abs(lx - jb.stemXs_U[ui]) <= 11) {
+                                        uStemBotLocal = jb.stemBotsY_U[ui];
+                                        break;
+                                    }
+                                }
+                            } else if (jb.stemBotY_U && Math.abs(lx - jb.stemX_U) <= 16) {
+                                uStemBotLocal = jb.stemBotY_U;
+                            }
+                            const isOverOStem = !!((jb.stemXs_O && jb.hasJong && ly >= jb.choY2 - 2 && jb.stemXs_O.some(v => Math.abs(lx - v) <= 13)) || (jb.stemX_O && ly >= jb.choY2 - 1 && Math.abs(lx - jb.stemX_O) <= 12));
+                            if (mk.part === 'cho' && (ly > jb.choY2 + 3 || isOverOStem)) dist += 1e7;
                             else if (mk.part === 'jung') {
                                 if (ly < jb.choY2 - 3) dist += 1e7;
-                                const maxJungY = (jb.stemBotY_U && (jb.stemXs_U ? Math.min(...jb.stemXs_U.map(v => Math.abs(lx - v))) <= 9 : Math.abs(lx - jb.stemX_U) <= 16)) ? (jb.stemBotY_U + 3) : (jb.jungY2 + 3);
+                                const maxJungY = (uStemBotLocal !== null) ? (uStemBotLocal + 3) : (jb.jungY2 + 3);
                                 if (jb.hasJong && ly > maxJungY) dist += 1e7;
                             }
                             else if (jb.hasJong && mk.part === 'jong') {
-                                const isUnderUStem = (jb.stemBotY_U && (jb.stemXs_U ? Math.min(...jb.stemXs_U.map(v => Math.abs(lx - v))) <= 9 : Math.abs(lx - jb.stemX_U) <= 16) && ly <= jb.stemBotY_U);
+                                const isUnderUStem = (uStemBotLocal !== null && ly <= uStemBotLocal);
                                 if (ly < jb.jongY1 - 3 || isUnderUStem) dist += 1e7;
                             }
                         } else if (jb.vType === 'V') {
@@ -4658,22 +5144,24 @@ const Engine = {
                             const choWhId = choMeta ? (choMeta.whId || '') : '';
                             const choHasConn = ['ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅌ', 'ㅍ'].some(c => choWhId.includes(c));
                             const isChoConnBottom = choHasConn && ly >= (jb.choY1 + (jb.choY2 - jb.choY1) * 0.45);
+                            const isOnLeftTick = !!(jb.ticks_L && jb.ticks_L.length && lx > (jb.tickLeftX_L ?? jb.splitX) - 2 && jb.ticks_L.some(ty => Math.abs(ly - ty) <= 13));
+                            // ★ 이중 세로모음(ㅐ/ㅒ/ㅔ/ㅖ)에서는 반드시 안쪽 기둥(stem1Left/stem1X_V)을 상한으로 사용하여 1번 기둥 침범 원천 차단
+                            const connLimitX = (jb.stem1Left !== undefined) ? (jb.stem1Left - 2) : ((jb.stem1X_V ?? jb.stemX_V) ? (jb.stem1X_V ?? jb.stemX_V) - 6 : jb.splitX + 35);
                             if (mk.part === 'cho') {
-                                const maxChoX = isChoConnBottom ? (jb.stemX_V ? jb.stemX_V - 2 : jb.splitX + 45) : (jb.splitX + 3);
-                                const allowBottom = !jb.hasJong && ly > (jb.choY1 + (jb.choY2 - jb.choY1) * 0.55);
+                                const maxChoX = isChoConnBottom ? connLimitX : (jb.splitX + 3);
+                                const allowBottom = !jb.hasJong && ly > (jb.choY1 + (jb.choY2 - jb.choY1) * 0.55) && lx <= connLimitX;
                                 if (lx > maxChoX && !allowBottom) dist += 1e7;
-                                if (jb.ticks_L && jb.ticks_L.length && lx > (jb.tickLeftX_L ?? jb.splitX) - 2) {
-                                    if (jb.ticks_L.some(ty => Math.abs(ly - ty) <= 13)) dist += 1e7;
-                                }
+                                if (isOnLeftTick) dist += 1e7;
                                 if (jb.hasJong && ly > jb.choY2 + 3) dist += 1e7;
                             } else if (mk.part === 'jung') {
-                                if (choHasConn && isChoConnBottom && lx < (jb.stemX_V ? jb.stemX_V - 3 : jb.splitX + 35)) {
-                                    dist += 1e7; // 중성이 초성 ㄴ/ㄷ/ㄸ/ㄹ/ㅌ/ㅍ의 하단 가로 주간선을 침범하는 것을 차단
+                                if (choHasConn && isChoConnBottom && !isOnLeftTick && lx < connLimitX - 1) {
+                                    dist += 1e7; // 중성이 초성 ㄴ/ㄷ/ㄸ/ㄹ/ㅌ/ㅍ의 하단 가로 주간선을 침범하는 것을 차단 (좌측 곁점 및 1번 세로기둥은 보호)
                                 }
                                 const minJungPxX = (jb.tickLeftX_L !== undefined) ? Math.min(jb.splitX - 3, jb.tickLeftX_L - 4) : (jb.splitX - 3);
                                 if (lx < minJungPxX) dist += 1e7;
                                 if (ptx[starts[k]] > 0.5 && lx < px[starts[k]] - 2) dist += 1e7;
                                 if (jb.hasJong && strokeEndLy[sId] < 1e5 && ly > strokeEndLy[sId] + 3) dist += 1e7;
+                                if (jb.hasJong && ly >= jb.jongY1 - 2 && lx < (jb.stem1Left ?? jb.splitX) - 3) dist += 1e7;
                             } else if (mk.part === 'jong') {
                                 if (jb.hasJong && ly < jb.jongY1 - 3) dist += 1e7;
                             }
@@ -4776,6 +5264,19 @@ const Engine = {
                         const isShortInteriorCrossbar = (kB5Len <= 35 && uB >= 0.20 && uB <= 0.80 && D[p * K + kB] <= w[kB] * 0.65 && effN[kA] > 0.55);
                         if (isVTrunk && inCorridor && isTrunkBody && isPerp && !isShortInteriorCrossbar) {
                             effN[kB] += 5.0;
+                        }
+                        // (A2) 선행 사선 주간선(ㅈ/ㅊ/ㅅ 왼쪽 다리 등) 보호: 후속 가지획(kB > kA)의 기필부(uB <= 0.28)가 선행 주간선 코어 픽셀을 빼앗지 못하도록 차단
+                        if (kA < kB && Math.abs(pty[jA]) > 0.45 && effN[kA] <= 1.25 && uA <= 0.85 && uB <= 0.28 && dot < 0.78 && !isShortInteriorCrossbar) {
+                            effN[kB] += 3.5;
+                        }
+                        // (A3) 후속 가지획(kB > kA) 기필점 뒤쪽(역방향 반공간) 픽셀은 선행 주간선(kA)에 양보 (예: '절' 3번획이 2번획 상단 목을 빼앗는 현상 원천 차단)
+                        if (kA < kB && uB <= 0.08 && effN[kA] <= 1.50 && dot < 0.85) {
+                            const b0 = starts[kB];
+                            const lxP = pxX[p] - ci * R, lyP = pxY[p];
+                            const projBehind = (lxP - px[b0]) * ptx[b0] + (lyP - py[b0]) * pty[b0];
+                            if (projBehind < -0.05 * w[kB]) {
+                                effN[kB] += 4.5;
+                            }
                         }
                         // (B) 선행 가로 주간선(Horizontal Trunk) 보호: 후속 수직 가지획(kB > kA)의 침범 차단
                         else if (isHTrunk && kB > kA && inCorridor && isTrunkBody && isPerp) {
