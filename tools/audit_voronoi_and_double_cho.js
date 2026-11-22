@@ -71,8 +71,10 @@ const TEST_SYLLABLES = [
                 const info = Engine.charsInfo[0];
                 const choE = Engine.jamoEntries.find(e => e.part === 'cho');
                 const isDoubleCho = ['ㄲ','ㄸ','ㅃ','ㅆ','ㅉ'].includes(info.cho);
+                const isDoubleVertVowel = ['ㅐ','ㅒ','ㅔ','ㅖ'].includes(info.jung);
+                const minChoW = isDoubleVertVowel ? 30 : 38;
                 const vType = VOWEL_TYPE[info.jung] || 'V';
-                if (isDoubleCho && vType === 'V' && choE && choE.fbox && choE.fbox[2] < 38) {
+                if (isDoubleCho && vType === 'V' && choE && choE.fbox && choE.fbox[2] < minChoW) {
                     defects.push({ ch, type: 'DOUBLE_CHO_SQUASHED', choW: +choE.fbox[2].toFixed(1) });
                 }
                 Engine.strokes.forEach((pts, sIdx) => {

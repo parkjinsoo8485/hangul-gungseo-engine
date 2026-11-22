@@ -134,6 +134,84 @@ const server = http.createServer((req, res) => {
         });
         return;
     }
+    // API: 글자별 정밀 보정(syllable_overrides) 조회
+    if (req.method === 'GET' && cleanUrl === '/api/syllable_overrides') {
+        try {
+            const ovrJsonPath = path.join(__dirname, 'syllable_overrides.json');
+            const data = fs.existsSync(ovrJsonPath) ? fs.readFileSync(ovrJsonPath, 'utf8') : '{}';
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            return res.end(data);
+        } catch (err) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            return res.end(JSON.stringify({ error: err.message }));
+        }
+    }
+
+    // API: 글자별 정밀 보정(syllable_overrides) 저장
+    if (req.method === 'POST' && cleanUrl === '/api/save_syllable_override') {
+        let body = '';
+        req.on('data', chunk => { body += chunk; });
+        req.on('end', () => {
+            try {
+                const payload = JSON.parse(body);
+                const ch = payload.char;
+                const strokes = payload.strokes;
+                if (!ch || !Array.isArray(strokes)) {
+                    res.writeHead(400, { 'Content-Type': 'application/json' });
+                    return res.end(JSON.stringify({ error: 'Missing char or strokes' }));
+                }
+                const ovrJsonPath = path.join(__dirname, 'syllable_overrides.json');
+                const ovrJsPath = path.join(__dirname, 'syllable_overrides.js');
+                const overrides = fs.existsSync(ovrJsonPath) ? JSON.parse(fs.readFileSync(ovrJsonPath, 'utf8')) : {};
+                overrides[ch] = {
+                    strokes,
+                    updatedAt: new Date().toISOString(),
+                    ...(payload.note ? { note: payload.note } : {})
+                };
+                const jsonStr = JSON.stringify(overrides, null, 2);
+                fs.writeFileSync(ovrJsonPath, jsonStr, 'utf8');
+                const jsContent = '// 글자별 정밀 보정 레이어 (Syllable Overrides)\nwindow.SYLLABLE_OVERRIDES = ' + jsonStr + ';\nif (typeof module !== "undefined") module.exports = window.SYLLABLE_OVERRIDES;\n';
+                fs.writeFileSync(ovrJsPath, jsContent, 'utf8');
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ success: true, char: ch, totalOverrides: Object.keys(overrides).length }));
+            } catch (err) {
+                res.writeHead(500, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: err.message }));
+            }
+        });
+        return;
+    }
+
+    // API: 글자별 정밀 보정(syllable_overrides) 삭제
+    if (req.method === 'POST' && cleanUrl === '/api/delete_syllable_override') {
+        let body = '';
+        req.on('data', chunk => { body += chunk; });
+        req.on('end', () => {
+            try {
+                const payload = JSON.parse(body);
+                const ch = payload.char;
+                if (!ch) {
+                    res.writeHead(400, { 'Content-Type': 'application/json' });
+                    return res.end(JSON.stringify({ error: 'Missing char' }));
+                }
+                const ovrJsonPath = path.join(__dirname, 'syllable_overrides.json');
+                const ovrJsPath = path.join(__dirname, 'syllable_overrides.js');
+                const overrides = fs.existsSync(ovrJsonPath) ? JSON.parse(fs.readFileSync(ovrJsonPath, 'utf8')) : {};
+                delete overrides[ch];
+                const jsonStr = JSON.stringify(overrides, null, 2);
+                fs.writeFileSync(ovrJsonPath, jsonStr, 'utf8');
+                const jsContent = '// 글자별 정밀 보정 레이어 (Syllable Overrides)\nwindow.SYLLABLE_OVERRIDES = ' + jsonStr + ';\nif (typeof module !== "undefined") module.exports = window.SYLLABLE_OVERRIDES;\n';
+                fs.writeFileSync(ovrJsPath, jsContent, 'utf8');
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ success: true, char: ch, totalOverrides: Object.keys(overrides).length }));
+            } catch (err) {
+                res.writeHead(500, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: err.message }));
+            }
+        });
+        return;
+    }
+
     let filePath = path.join(__dirname, cleanUrl === '/' ? 'index.html' : cleanUrl);
 
     fs.stat(filePath, (err, stats) => {

@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>음절 전용 정밀 보정 에디터 (Syllable Override Studio)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+    background: #090d16;
+    color: #f1f5f9;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+  header {
+    background: #0f172a;
+    border-bottom: 1px solid #1e293b;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header h1 {
+    font-size: 16px;
+    color: #38bdf8;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .badge-info { background: #1e3a5f; color: #7dd3fc; }
+  .badge-ok { background: #064e3b; color: #6ee7b7; }
+  .badge-err { background: #7f1d1d; color: #fca5a5; }
+  .badge-warn { background: #78350f; color: #fde68a; }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+  .btn {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: #334155; }
+  .btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }
+  .btn-primary:hover { background: #0369a1; }
+  .btn-success { background: #059669; border-color: #059669; color: #fff; }
+  .btn-success:hover { background: #047857; }
+  .btn-danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+  .btn-danger:hover { background: #991b1b; }
+
+  .main-layout { display: flex; flex: 1; overflow: hidden; }
+
+  /* Left Sidebar */
+  .sidebar {
+    width: 280px;
+    flex-shrink: 0;
+    background: #0f172a;
+    border-right: 1px solid #1e293b;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .search-box {
+    padding: 10px;
+    border-bottom: 1px solid #1e293b;
+    display: flex;
+    gap: 6px;
+  }
+  .search-box input {
+    flex: 1;
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+  }
+  .filter-tabs {
+    display: flex;
+    background: #1e293b;
+    padding: 5px;
+    gap: 4px;
+    border-bottom: 1px solid #334155;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 6px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    border-radius: 5px;
+  }
+  .tab-btn.active { background: #0284c7; color: #fff; }
+  .list-meta {
+    padding: 6px 10px;
+    font-size: 11.5px;
+    color: #94a3b8;
+    border-bottom: 1px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+  }
+  .syllable-grid {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+    gap: 6px;
+    align-content: start;
+  }
+  .syl-card {
+    background: #1e293b;
+    border: 1.5px solid #334155;
+    border-radius: 8px;
+    padding: 6px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.12s;
+  }
+  .syl-card:hover { border-color: #38bdf8; background: #263449; }
+  .syl-card.active { border-color: #38bdf8; background: #0c4a6e; box-shadow: 0 0 0 2px rgba(56,189,248,0.25); }
+  .syl-card .ch { font-size: 22px; font-weight: bold; font-family: 'Gungsuh', '궁서', serif; }
+  .syl-card .tag { font-size: 9px; margin-top: 2px; padding: 1px 4px; border-radius: 3px; font-weight: 700; }
+  .tag-crit { background: #7f1d1d; color: #fecaca; }
+  .tag-maj { background: #78350f; color: #fde68a; }
+  .tag-ovr { background: #065f46; color: #a7f3d0; }
+
+  /* Center Workspace */
+  .center-pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    gap: 12px;
+    overflow: auto;
+    position: relative;
+  }
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    padding: 8px 14px;
+    border-radius: 10px;
+  }
+  .toolbar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: #cbd5e1;
+    cursor: pointer;
+    user-select: none;
+  }
+  .canvas-frame {
+    position: relative;
+    width: 520px;
+    height: 520px;
+    background: #ffffff;
+    border-radius: 10px;
+    border: 2px solid #334155;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+    overflow: hidden;
+  }
+  #editor-canvas {
+    width: 520px;
+    height: 520px;
+    display: block;
+    cursor: crosshair;
+  }
+  .hint-bar {
+    font-size: 12px;
+    color: #94a3b8;
+    text-align: center;
+  }
+
+  /* Right Inspector */
+  .inspector {
+    width: 320px;
+    flex-shrink: 0;
+    background: #0f172a;
+    border-left: 1px solid #1e293b;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .insp-section {
+    padding: 12px 14px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .insp-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .audit-box {
+    background: #1e293b;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .stroke-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .stroke-row {
+    background: #1e293b;
+    border: 1.5px solid #334155;
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    transition: all 0.12s;
+  }
+  .stroke-row:hover { border-color: #64748b; }
+  .stroke-row.selected { border-color: #38bdf8; background: #172554; }
+  .stroke-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .stroke-stats { font-size: 11px; color: #94a3b8; }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #059669;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; }
+  #engine-bridge { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>
+    🖌️ 음절 전용 정밀 보정 에디터
+    <span class="badge badge-info" id="hdr-status">엔진 로딩 중...</span>
+  </h1>
+  <div class="header-actions">
+    <a href="index.html" target="_blank" class="btn" style="text-decoration:none;">메인 엔진 열기 ↗</a>
+    <button class="btn" onclick="undo()" title="Ctrl+Z">↩ 되돌리기</button>
+    <button class="btn btn-danger" onclick="deleteOverride()">🗑️ 오버라이드 삭제</button>
+    <button class="btn btn-success" onclick="saveOverride()">💾 디스크 저장 (Ctrl+S)</button>
+  </div>
+</header>
+
+<div class="main-layout">
+  <!-- Left Sidebar -->
+  <aside class="sidebar">
+    <div class="search-box">
+      <input type="text" id="jump-char" maxlength="1" placeholder="음절 직접 입력 (예: 쐴)" onkeydown="if(event.key==='Enter') jumpToChar()" />
+      <button class="btn btn-primary" onclick="jumpToChar()">열기</button>
+    </div>
+    <div class="filter-tabs">
+      <button class="tab-btn active" data-tab="critical" onclick="switchTab('critical')">Critical</button>
+      <button class="tab-btn" data-tab="major" onclick="switchTab('major')">Major</button>
+      <button class="tab-btn" data-tab="overrides" onclick="switchTab('overrides')">보정됨</button>
+    </div>
+    <div class="list-meta">
+      <span id="list-label">상용 2,350자 감사 목록</span>
+      <span id="list-count">0자</span>
+    </div>
+    <div class="syllable-grid" id="syllable-grid"></div>
+  </aside>
+
+  <!-- Center Canvas -->
+  <main class="center-pane">
+    <div class="toolbar">
+      <strong id="cur-char-title" style="font-size:18px; color:#38bdf8; margin-right:6px;">-</strong>
+      <label><input type="checkbox" id="chk-glyph-bg" checked onchange="render()"> 폰트 글리프</label>
+      <label><input type="checkbox" id="chk-voronoi" checked onchange="render()"> Voronoi 소유권</label>
+      <label><input type="checkbox" id="chk-grid" checked onchange="render()"> 격자</label>
+      <label><input type="checkbox" id="chk-numbers" checked onchange="render()"> 획 번호</label>
+      <button class="btn" onclick="resetToEngineDefault()">🔄 엔진 기본값 불러오기</button>
+      <button class="btn btn-primary" onclick="runLiveAudit()">🧪 실시간 Voronoi 재검사</button>
+    </div>
+
+    <div class="canvas-frame">
+      <canvas id="editor-canvas" width="520" height="520"></canvas>
+    </div>
+
+    <div class="hint-bar">
+      🖱️ <b>드래그</b>: 제어점 이동 &nbsp;|&nbsp; <b>Shift + 클릭</b>: 선택 획에 점 추가 &nbsp;|&nbsp; <b>우클릭</b>: 제어점 삭제 &nbsp;|&nbsp; <b>방향키</b>: 선택 획 전체 미세 이동 (0.3) &nbsp;|&nbsp; <b>Ctrl+S</b>: 즉시 저장
+    </div>
+  </main>
+
+  <!-- Right Inspector -->
+  <aside class="inspector">
+    <div class="insp-section">
+      <div class="insp-title">
+        <span>실시간 Voronoi 정밀 감사</span>
+        <span class="badge badge-info" id="audit-badge">대기</span>
+      </div>
+      <div class="audit-box" id="audit-detail">음절을 선택하면 실시간 Voronoi 소유권(누수/이탈/픽셀 수)을 표시합니다.</div>
+    </div>
+    <div class="insp-section" style="padding-bottom:8px;">
+      <div class="insp-title">
+        <span>획 목록 (클릭하여 선택)</span>
+        <span style="font-size:10px; color:#64748b;">초성:파랑 / 중성:노랑 / 종성:초록</span>
+      </div>
+    </div>
+    <div class="stroke-list" id="stroke-list"></div>
+  </aside>
+</div>
+
+<div class="toast" id="toast">저장 완료!</div>
+<iframe id="engine-bridge" src="index.html"></iframe>
+
+<script>
+const CANVAS_SIZE = 520;
+const PART_COLORS = { cho: '#0284c7', jung: '#d97706', jong: '#059669', single: '#7c3aed' };
+const VORONOI_PALETTE = [
+  'rgba(56,189,248,0.42)', 'rgba(251,191,36,0.42)', 'rgba(52,211,153,0.42)',
+  'rgba(244,114,182,0.42)', 'rgba(167,139,250,0.42)', 'rgba(251,146,60,0.42)',
+  'rgba(45,212,191,0.42)', 'rgba(248,113,113,0.42)', 'rgba(163,230,53,0.42)',
+  'rgba(96,165,250,0.42)', 'rgba(232,121,249,0.42)', 'rgba(250,204,21,0.42)'
+];
+
+let bridgeWin = null;
+let auditData = null;
+let overridesMap = {};
+let currentTab = 'critical';
+let currentChar = null;
+let editStrokes = []; // [{ part, subPart, pts: [[x,y,p], ...] }]
+let selectedStrokeIdx = 0;
+let dragTarget = null; // { sIdx, pIdx }
+let undoStack = [];
+let lastAuditRes = null;
+
+const canvas = document.getElementById('editor-canvas');
+const ctx = canvas.getContext('2d');
+
+function showToast(msg, isError = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.background = isError ? '#b91c1c' : '#059669';
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+async function init() {
+  const iframe = document.getElementById('engine-bridge');
+  await new Promise(resolve => {
+    const check = () => {
+      try {
+        if (iframe.contentWindow && iframe.contentWindow.Engine && iframe.contentWindow.Engine.buildGlyphData) {
+          bridgeWin = iframe.contentWindow;
+          resolve();
+          return;
+        }
+      } catch (e) {}
+      setTimeout(check, 150);
+    };
+    check();
+  });
+
+  // Load overrides & audit JSON
+  try {
+    const ovrResp = await fetch('/api/syllable_overrides?t=' + Date.now());
+    if (ovrResp.ok) overridesMap = await ovrResp.json();
+  } catch (e) { overridesMap = {}; }
+
+  try {
+    const audResp = await fetch('tools/full_11172_voronoi_audit.json?t=' + Date.now());
+    if (audResp.ok) auditData = await audResp.json();
+  } catch (e) { auditData = null; }
+
+  const ksxCrit = getFilteredList('critical').length;
+  document.getElementById('hdr-status').textContent = `엔진 준비됨 · KSX Critical ${ksxCrit}자 · 보정 ${Object.keys(overridesMap).length}자`;
+  renderSidebar();
+
+  const initialList = getFilteredList('critical');
+  if (initialList.length > 0) selectChar(initialList[0].ch);
+  else selectChar('한');
+}
+
+function getFilteredList(tab) {
+  const rows = (auditData && auditData.ksxDefectRows) ? auditData.ksxDefectRows : [];
+  if (tab === 'critical') {
+    return rows.filter(r => r.defects.some(d => d.sev === 'critical'));
+  } else if (tab === 'major') {
+    return rows.filter(r => !r.defects.some(d => d.sev === 'critical'));
+  } else {
+    return Object.keys(overridesMap).map(ch => ({ ch, defects: [], isOverride: true }));
+  }
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  renderSidebar();
+}
+
+function renderSidebar() {
+  const grid = document.getElementById('syllable-grid');
+  const list = getFilteredList(currentTab);
+  document.getElementById('list-count').textContent = `${list.length}자`;
+  grid.innerHTML = '';
+
+  list.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'syl-card' + (item.ch === currentChar ? ' active' : '');
+    const hasOvr = !!overridesMap[item.ch];
+    const hasCrit = item.defects && item.defects.some(d => d.sev === 'critical');
+    let tagHtml = '';
+    if (hasOvr) tagHtml = '<span class="tag tag-ovr">보정됨</span>';
+    else if (hasCrit) tagHtml = '<span class="tag tag-crit">CRIT</span>';
+    else if (item.defects && item.defects.length) tagHtml = '<span class="tag tag-maj">MAJ</span>';
+    div.innerHTML = `<span class="ch">${item.ch}</span>${tagHtml}`;
+    div.onclick = () => selectChar(item.ch);
+    grid.appendChild(div);
+  });
+}
+
+function jumpToChar() {
+  const v = (document.getElementById('jump-char').value || '').trim();
+  if (!v) return;
+  selectChar(v[0]);
+}
+
+function pushUndo() {
+  undoStack.push(JSON.stringify(editStrokes));
+  if (undoStack.length > 40) undoStack.shift();
+}
+
+function undo() {
+  if (!undoStack.length) return;
+  editStrokes = JSON.parse(undoStack.pop());
+  runLiveAudit();
+}
+
+function selectChar(ch, ignoreOverride = false) {
+  currentChar = ch;
+  undoStack = [];
+  selectedStrokeIdx = 0;
+  document.getElementById('cur-char-title').textContent = ch + (overridesMap[ch] ? ' (🔒 보정 적용됨)' : ' (엔진 자동)');
+
+  if (!ignoreOverride && overridesMap[ch] && Array.isArray(overridesMap[ch].strokes)) {
+    editStrokes = JSON.parse(JSON.stringify(overridesMap[ch].strokes));
+  } else {
+    // Load from bridge Engine (temporarily bypassing override if ignoreOverride)
+    const E = bridgeWin.Engine;
+    const savedOvr = bridgeWin.SYLLABLE_OVERRIDES ? bridgeWin.SYLLABLE_OVERRIDES[ch] : null;
+    if (ignoreOverride && bridgeWin.SYLLABLE_OVERRIDES) delete bridgeWin.SYLLABLE_OVERRIDES[ch];
+    E.loadText(ch);
+    E.stopDemo();
+    if (ignoreOverride && savedOvr && bridgeWin.SYLLABLE_OVERRIDES) bridgeWin.SYLLABLE_OVERRIDES[ch] = savedOvr;
+
+    const rawFlat = E.rawCharStrokes.flat();
+    editStrokes = rawFlat.map((pts, idx) => {
+      const m = E.strokeMeta[idx] || {};
+      return {
+        part: m.part || 'single',
+        subPart: m.subPart || m.part || 'single',
+        pts: pts.map(p => [+p[0].toFixed(2), +p[1].toFixed(2), +(p[2] ?? 1.0).toFixed(2)])
+      };
+    });
+  }
+
+  renderSidebar();
+  runLiveAudit();
+}
+
+function resetToEngineDefault() {
+  if (!currentChar) return;
+  pushUndo();
+  selectChar(currentChar, true);
+  showToast('엔진 기본 중심선으로 초기화했습니다.');
+}
+
+function runLiveAudit() {
+  if (!bridgeWin || !currentChar) return;
+  const E = bridgeWin.Engine;
+  const info = bridgeWin.decomposeHangul(currentChar);
+  const vType = bridgeWin.VOWEL_TYPE[info.jung] || 'V';
+  const hasJong = !!info.jong;
+
+  E.charCount = 1;
+  E.charsInfo = [info];
+  E.rawCharStrokes = [editStrokes.map(s => s.pts.map(p => [p[0], p[1], p[2] ?? 1.0]))];
+  E.strokeMeta = editStrokes.map((s, idx) => ({
+    ci: 0, ei: idx, part: s.part, subPart: s.subPart || s.part,
+    vType, hasJong, jongChar: info.jong || '', whId: 'OVERRIDE', rScale: 1.0
+  }));
+  E.strokes = E.rawCharStrokes[0].map(rawCtrl => bridgeWin.buildProceduralStrokePoints(rawCtrl, E.styleParams));
+  E.buildGlyphData();
+
+  const g = E.glyphData;
+  const R = g.R, W = g.W, H = g.H;
+  const ownerGrid = new Int16Array(W * H).fill(-1);
+  const pixCounts = new Int32Array(E.strokes.length);
+  for (let i = 0; i < g.idx.length; i++) {
+    const st = (g.key[i] / 4096) | 0;
+    ownerGrid[g.idx[i]] = st;
+    if (st >= 0 && st < pixCounts.length) pixCounts[st]++;
+  }
+
+  const defects = [];
+  const strokeStats = [];
+  E.strokes.forEach((pts, sIdx) => {
+    const meta = E.strokeMeta[sIdx] || {};
+    const n = pts.length;
+    let offInk = 0, crossPart = 0, stolenLater = 0, stolenEarlier = 0;
+    for (let i = 0; i < n; i++) {
+      const px = Math.round(pts[i][0] * R / 100), py = Math.round(pts[i][1] * R / 100);
+      const o = (px >= 0 && px < W && py >= 0 && py < H) ? ownerGrid[py * W + px] : -1;
+      if (o === -1) offInk++;
+      else if (o !== sIdx) {
+        const oPart = E.strokeMeta[o]?.part;
+        if (oPart !== meta.part) crossPart++;
+        else if (o > sIdx) stolenLater++;
+        else stolenEarlier++;
+      }
+    }
+    const offPct = Math.round(offInk / Math.max(1, n) * 100);
+    const crossPct = Math.round(crossPart / Math.max(1, n) * 100);
+    strokeStats.push({ pix: pixCounts[sIdx], offPct, crossPct });
+
+    if (n === 0 || pixCounts[sIdx] < 80) defects.push({ sev: 'critical', msg: `s${sIdx+1}(${meta.part}) ZERO_OR_TINY_PIX (${pixCounts[sIdx]}px)` });
+    if (crossPct >= 20) defects.push({ sev: 'critical', msg: `s${sIdx+1}(${meta.part}) CROSS_PART_BLEED (${crossPct}%)` });
+    if (offPct >= 30) defects.push({ sev: 'critical', msg: `s${sIdx+1}(${meta.part}) OFF_INK_STROKE (${offPct}%)` });
+    if (stolenLater / Math.max(1, n) >= 0.25) defects.push({ sev: 'major', msg: `s${sIdx+1}(${meta.part}) STOLEN_BY_LATER (${Math.round(stolenLater/n*100)}%)` });
+    if (stolenEarlier / Math.max(1, n) >= 0.35) defects.push({ sev: 'major', msg: `s${sIdx+1}(${meta.part}) STOLEN_BY_EARLIER (${Math.round(stolenEarlier/n*100)}%)` });
+  });
+
+  lastAuditRes = { g, ownerGrid, defects, strokeStats };
+  updateInspector();
+  render();
+}
+
+function updateInspector() {
+  const badge = document.getElementById('audit-badge');
+  const detail = document.getElementById('audit-detail');
+  const listEl = document.getElementById('stroke-list');
+
+  if (!lastAuditRes) return;
+  const crits = lastAuditRes.defects.filter(d => d.sev === 'critical');
+  const majs = lastAuditRes.defects.filter(d => d.sev === 'major');
+  if (crits.length === 0 && majs.length === 0) {
+    badge.className = 'badge badge-ok';
+    badge.textContent = 'PASS (0 defects)';
+    detail.innerHTML = '<span style="color:#6ee7b7; font-weight:700;">✅ 모든 획이 Critical / Major 결함 없이 완벽하게 정합되었습니다!</span>';
+  } else if (crits.length === 0) {
+    badge.className = 'badge badge-warn';
+    badge.textContent = `Critical 0 / Major ${majs.length}`;
+    detail.innerHTML = majs.map(d => `<div>⚠️ ${d.msg}</div>`).join('');
+  } else {
+    badge.className = 'badge badge-err';
+    badge.textContent = `Critical ${crits.length}`;
+    detail.innerHTML = crits.map(d => `<div style="color:#fca5a5;">❌ ${d.msg}</div>`).join('')
+      + majs.map(d => `<div style="color:#fde68a;">⚠️ ${d.msg}</div>`).join('');
+  }
+
+  listEl.innerHTML = '';
+  editStrokes.forEach((st, idx) => {
+    const stat = lastAuditRes.strokeStats[idx] || { pix: 0, offPct: 0, crossPct: 0 };
+    const row = document.createElement('div');
+    row.className = 'stroke-row' + (idx === selectedStrokeIdx ? ' selected' : '');
+    const color = PART_COLORS[st.part] || '#94a3b8';
+    const warn = (stat.pix < 80 || stat.offPct >= 30 || stat.crossPct >= 20) ? '❌' : '✅';
+    row.innerHTML = `
+      <div>
+        <span class="stroke-dot" style="background:${color}"></span>
+        <b>${idx + 1}번획</b> <span style="color:#94a3b8;">[${st.part}]</span>
+      </div>
+      <div class="stroke-stats">${warn} ${stat.pix}px · 이탈${stat.offPct}% · 누수${stat.crossPct}%</div>
+    `;
+    row.onclick = () => { selectedStrokeIdx = idx; updateInspector(); render(); };
+    listEl.appendChild(row);
+  });
+}
+
+function render() {
+  ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+  ctx.fillStyle = '#fffdf9';
+  ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+
+  // 1. Grid
+  if (document.getElementById('chk-grid').checked) {
+    ctx.strokeStyle = '#e5e7eb';
+    ctx.lineWidth = 1;
+    for (let i = 1; i < 10; i++) {
+      const p = i * CANVAS_SIZE / 10;
+      ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, CANVAS_SIZE); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(CANVAS_SIZE, p); ctx.stroke();
+    }
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(CANVAS_SIZE / 2, 0); ctx.lineTo(CANVAS_SIZE / 2, CANVAS_SIZE);
+    ctx.moveTo(0, CANVAS_SIZE / 2); ctx.lineTo(CANVAS_SIZE, CANVAS_SIZE / 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // 2. Background Font Glyph
+  if (document.getElementById('chk-glyph-bg').checked && currentChar && bridgeWin) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `normal ${Math.round(CANVAS_SIZE * 0.81)}px ${bridgeWin.Engine.styleParams.fontFamily}`;
+    ctx.fillText(currentChar, CANVAS_SIZE / 2, CANVAS_SIZE / 2);
+    ctx.restore();
+  }
+
+  // 3. Live Voronoi Ownership Map
+  if (document.getElementById('chk-voronoi').checked && lastAuditRes && lastAuditRes.g) {
+    const g = lastAuditRes.g;
+    const off = document.createElement('canvas');
+    off.width = g.W; off.height = g.H;
+    const octx = off.getContext('2d');
+    const imgData = octx.createImageData(g.W, g.H);
+    const data = imgData.data;
+    const rgbPalette = [
+      [56,189,248], [251,191,36], [52,211,153], [244,114,182],
+      [167,139,250], [251,146,60], [45,212,191], [248,113,113],
+      [163,230,53], [96,165,250], [232,121,249], [250,204,21]
+    ];
+    for (let i = 0; i < g.idx.length; i++) {
+      const st = (g.key[i] / 4096) | 0;
+      const c = rgbPalette[st % rgbPalette.length];
+      const base = g.idx[i] * 4;
+      data[base] = c[0]; data[base+1] = c[1]; data[base+2] = c[2];
+      data[base+3] = (st === selectedStrokeIdx) ? 185 : 95;
+    }
+    octx.putImageData(imgData, 0, 0);
+    ctx.drawImage(off, 0, 0, CANVAS_SIZE, CANVAS_SIZE);
+  }
+
+  // 4. Centerlines & Control Points
+  const showNums = document.getElementById('chk-numbers').checked;
+  editStrokes.forEach((st, sIdx) => {
+    const isSel = (sIdx === selectedStrokeIdx);
+    const color = PART_COLORS[st.part] || '#64748b';
+    ctx.save();
+    ctx.strokeStyle = isSel ? '#ef4444' : color;
+    ctx.lineWidth = isSel ? 3.5 : 2;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    st.pts.forEach((p, pi) => {
+      const x = p[0] * CANVAS_SIZE / 100, y = p[1] * CANVAS_SIZE / 100;
+      if (pi === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Control points
+    st.pts.forEach((p, pi) => {
+      const x = p[0] * CANVAS_SIZE / 100, y = p[1] * CANVAS_SIZE / 100;
+      ctx.beginPath();
+      ctx.arc(x, y, isSel ? 6 : 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = pi === 0 ? '#22c55e' : (isSel ? '#ef4444' : '#ffffff');
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    });
+
+    if (showNums && st.pts.length) {
+      const x0 = st.pts[0][0] * CANVAS_SIZE / 100;
+      const y0 = st.pts[0][1] * CANVAS_SIZE / 100;
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText(String(sIdx + 1), x0 + 8, y0 - 6);
+    }
+    ctx.restore();
+  });
+}
+
+// Mouse Interaction
+function getCanvasCoords(e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    ux: Math.max(0, Math.min(100, (e.clientX - rect.left) / rect.width * 100)),
+    uy: Math.max(0, Math.min(100, (e.clientY - rect.top) / rect.height * 100))
+  };
+}
+
+function findNearestPoint(ux, uy, maxDist = 2.6) {
+  let best = null, bestD = maxDist;
+  editStrokes.forEach((st, sIdx) => {
+    st.pts.forEach((p, pIdx) => {
+      const d = Math.hypot(p[0] - ux, p[1] - uy);
+      if (d < bestD) { bestD = d; best = { sIdx, pIdx }; }
+    });
+  });
+  return best;
+}
+
+canvas.addEventListener('mousedown', (e) => {
+  if (e.button === 2) return;
+  const { ux, uy } = getCanvasCoords(e);
+  if (e.shiftKey && editStrokes[selectedStrokeIdx]) {
+    // Insert point on nearest segment of selected stroke
+    pushUndo();
+    const pts = editStrokes[selectedStrokeIdx].pts;
+    let bestIdx = pts.length, bestD = 1e9;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const mx = (pts[i][0] + pts[i+1][0]) / 2, my = (pts[i][1] + pts[i+1][1]) / 2;
+      const d = Math.hypot(mx - ux, my - uy);
+      if (d < bestD) { bestD = d; bestIdx = i + 1; }
+    }
+    pts.splice(bestIdx, 0, [+ux.toFixed(2), +uy.toFixed(2), 1.0]);
+    runLiveAudit();
+    return;
+  }
+  const hit = findNearestPoint(ux, uy);
+  if (hit) {
+    pushUndo();
+    selectedStrokeIdx = hit.sIdx;
+    dragTarget = hit;
+    updateInspector();
+    render();
+  }
+});
+
+canvas.addEventListener('mousemove', (e) => {
+  if (!dragTarget) return;
+  const { ux, uy } = getCanvasCoords(e);
+  const pt = editStrokes[dragTarget.sIdx].pts[dragTarget.pIdx];
+  pt[0] = +ux.toFixed(2);
+  pt[1] = +uy.toFixed(2);
+  render();
+});
+
+window.addEventListener('mouseup', () => {
+  if (!dragTarget) return;
+  dragTarget = null;
+  runLiveAudit();
+});
+
+canvas.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  const { ux, uy } = getCanvasCoords(e);
+  const hit = findNearestPoint(ux, uy);
+  if (hit && editStrokes[hit.sIdx].pts.length > 2) {
+    pushUndo();
+    editStrokes[hit.sIdx].pts.splice(hit.pIdx, 1);
+    runLiveAudit();
+  }
+});
+
+window.addEventListener('keydown', (e) => {
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+    e.preventDefault();
+    saveOverride();
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+    e.preventDefault();
+    undo();
+    return;
+  }
+  const step = e.shiftKey ? 1.0 : 0.3;
+  let dx = 0, dy = 0;
+  if (e.key === 'ArrowLeft') dx = -step;
+  else if (e.key === 'ArrowRight') dx = step;
+  else if (e.key === 'ArrowUp') dy = -step;
+  else if (e.key === 'ArrowDown') dy = step;
+  if ((dx || dy) && editStrokes[selectedStrokeIdx]) {
+    e.preventDefault();
+    pushUndo();
+    editStrokes[selectedStrokeIdx].pts.forEach(p => {
+      p[0] = +(p[0] + dx).toFixed(2);
+      p[1] = +(p[1] + dy).toFixed(2);
+    });
+    runLiveAudit();
+  }
+});
+
+async function saveOverride() {
+  if (!currentChar) return;
+  try {
+    const resp = await fetch('/api/save_syllable_override', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ char: currentChar, strokes: editStrokes })
+    });
+    const res = await resp.json();
+    if (!resp.ok) throw new Error(res.error || 'Save failed');
+    overridesMap[currentChar] = { strokes: JSON.parse(JSON.stringify(editStrokes)), updatedAt: new Date().toISOString() };
+    if (bridgeWin && bridgeWin.SYLLABLE_OVERRIDES) {
+      bridgeWin.SYLLABLE_OVERRIDES[currentChar] = overridesMap[currentChar];
+    }
+    document.getElementById('cur-char-title').textContent = currentChar + ' (🔒 보정 적용됨)';
+    document.getElementById('hdr-status').textContent = `엔진 준비됨 · KSX Critical ${getFilteredList('critical').length}자 · 보정 ${Object.keys(overridesMap).length}자`;
+    renderSidebar();
+    showToast(`'${currentChar}' 정밀 보정 저장 완료!`);
+  } catch (err) {
+    showToast('저장 실패: ' + err.message, true);
+  }
+}
+
+async function deleteOverride() {
+  if (!currentChar || !overridesMap[currentChar]) {
+    showToast('현재 음절에 저장된 오버라이드가 없습니다.', true);
+    return;
+  }
+  try {
+    const resp = await fetch('/api/delete_syllable_override', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ char: currentChar })
+    });
+    const res = await resp.json();
+    if (!resp.ok) throw new Error(res.error || 'Delete failed');
+    delete overridesMap[currentChar];
+    if (bridgeWin && bridgeWin.SYLLABLE_OVERRIDES) delete bridgeWin.SYLLABLE_OVERRIDES[currentChar];
+    selectChar(currentChar, true);
+    showToast(`'${currentChar}' 오버라이드를 삭제하고 엔진 기본값으로 복원했습니다.`);
+  } catch (err) {
+    showToast('삭제 실패: ' + err.message, true);
+  }
+}
+
+init();
+</script>
+</body>
+</html>

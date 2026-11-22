@@ -325,6 +325,7 @@
                 <label><input type="checkbox" id="chk-glyph" checked onchange="Engine.onGlyphToggle()"> 선택 폰트의 실제 글자 외곽선 사용 (비트맵 실험 모드)</label>
                 <label><input type="checkbox" id="chk-wh" checked onchange="Engine.onWarehouseToggle()"> 수집기 정밀 중심선(153개 자소) 사용 <span id="wh-status" style="color:#8b2635;font-weight:bold;"></span></label>
                 <button class="btn-outline" onclick="Engine.runWarehouseHarness()">🔁 전 음절 검증·자동보정 하네스 실행</button>
+                <a href="syllable_override_editor.html" target="_blank" class="btn-outline" style="text-decoration:none; display:inline-flex; align-items:center;">🎛️ 음절 정밀 보정 에디터</a>
             </div>
         </div>
     </div>
@@ -332,6 +333,7 @@
 
 <script src="warehouse_centerlines.js?v=20261120_1435"></script>
 <script src="warehouse_bridge.js?v=20261106_1430"></script>
+<script src="syllable_overrides.js?v=20261122"></script>
 <script>
 class RenderHarness {
     constructor() {
@@ -1775,7 +1777,7 @@ function computeDynamicJamoBounds(img, ci, count, R, info, vType, hasJong) {
             let y1 = Math.round((r1Start + r1End) * 0.5), min1 = 1e9;
             if (isO) {
                 const oScanStart = Math.round(minX + (maxX - minX) * (info.jung === 'ㅛ' ? 0.25 : 0.28));
-                const oScanEnd = Math.round(minX + (maxX - minX) * (info.jung === 'ㅛ' ? 0.78 : 0.72));
+                const oScanEnd = Math.round(minX + (maxX - minX) * (info.jung === 'ㅛ' ? 0.88 : 0.72));
                 const yOBot = (info.jung === 'ㅛ')
                     ? Math.max(minY + 4, yBarTop - 1)
                     : Math.max(minY + 22, Math.round(yBar - H * 0.03));
@@ -1795,7 +1797,7 @@ function computeDynamicJamoBounds(img, ci, count, R, info, vType, hasJong) {
                 b.stemX_O = bestOX;
                 // ★ ㅛ는 세로 기둥이 2개: yBarTop 바로 위 밴드에서 좌·우 두 기둥을 군집으로 분리 검출(stemXs_O)하고 choY2 스캔 시 두 기둥을 모두 제외한다.
                 if (info.jung === 'ㅛ' && maxOSum >= 2) {
-                    const thrO = maxOSum * 0.35;
+                    const thrO = maxOSum * 0.65;
                     const oClusters = [];
                     let curOC = null;
                     oCols.forEach(c => {
@@ -2089,6 +2091,17 @@ function computeDynamicJamoBounds(img, ci, count, R, info, vType, hasJong) {
                     break;
                 }
             }
+            if (minYVal > lowThresh) {
+                const yEndExt = Math.round(minY + (maxY - minY) * 0.71);
+                for (let y = yEnd + 1; y <= yEndExt; y++) {
+                    let rowSum = 0;
+                    for (let x = minX; x <= leftSearchX; x++) {
+                        if (img[(y * W + ci * R + x) * 4 + 3] > 50) rowSum++;
+                    }
+                    if (rowSum <= minYVal) { minYVal = rowSum; ySplit = y; }
+                    if (minYVal <= lowThresh && rowSum >= minYVal + spikeThresh) break;
+                }
+            }
             b.choY2 = ySplit;
             b.jungY2 = ySplit;
             b.jongY1 = ySplit; b.jongY2 = maxY;
@@ -2180,8 +2193,8 @@ function computeDynamicJamoBounds(img, ci, count, R, info, vType, hasJong) {
 
         // 3) 곁점(ㅏ,ㅐ,ㅑ,ㅒ 우측 곁점 및 ㅓ,ㅔ,ㅕ,ㅖ 좌측 곁점)의 Y좌표 배열(ticks_R / ticks_L)과 좌측 끝점(tickLeftX_L) 정밀 검출
         const yTickS = Math.round(stem1TopY + R * (hasJong ? 0.085 : 0.11));
-        const effStemBot = hasJong ? Math.max(yTopHalf, stem1BotY) : stem1BotY;
-        const yTickLimit = hasJong ? Math.min(effStemBot - Math.round(R * 0.02), Math.round(stem1TopY + (effStemBot - stem1TopY) * 0.90)) : Math.round(stem1TopY + (stem1BotY - stem1TopY) * 0.90);
+        const effStemBot = hasJong ? Math.min(yTopHalf - Math.max(2, Math.round(R * 0.02)), Math.round(stem1TopY + (yTopHalf - stem1TopY) * ((info.jung === 'ㅓ' || info.jung === 'ㅔ') ? 0.74 : 0.90))) : stem1BotY;
+        const yTickLimit = hasJong ? Math.max(yTickS + 2, effStemBot) : Math.round(stem1TopY + (stem1BotY - stem1TopY) * 0.90);
         const yTickE = Math.max(yTickS + 2, yTickLimit);
         const minBandRun = Math.max(2, Math.round(R * 0.009));
         const minBandLen = Math.max(2, Math.round(R * 0.008));
@@ -3051,8 +3064,38 @@ const Engine = {
     entriesToRaw() {
         const per = [];
         const metaPer = [];
-        for (let i = 0; i < this.charCount; i++) { per.push([]); metaPer.push([]); }
+        const overriddenCi = new Set();
+        for (let i = 0; i < this.charCount; i++) {
+            per.push([]);
+            metaPer.push([]);
+            const info = this.charsInfo && this.charsInfo[i];
+            const ovr = (info && window.SYLLABLE_OVERRIDES) ? window.SYLLABLE_OVERRIDES[info.char] : null;
+            if (ovr && Array.isArray(ovr.strokes) && ovr.strokes.length > 0) {
+                overriddenCi.add(i);
+                const vType = info.single ? 'V' : (VOWEL_TYPE[info.jung] || 'V');
+                const hasJong = !info.single && !!info.jong;
+                const jongChar = info.jong || '';
+                ovr.strokes.forEach((st, sIdx) => {
+                    const rawPts = Array.isArray(st) ? st : (st.pts || []);
+                    const mappedSt = rawPts.map(p => [i * 100 + p[0], p[1], p[2] !== undefined ? p[2] : 1.0]);
+                    per[i].push(mappedSt);
+                    metaPer[i].push({
+                        ci: i,
+                        ei: sIdx,
+                        part: (st && st.part) ? st.part : 'single',
+                        subPart: (st && st.subPart) ? st.subPart : ((st && st.part) ? st.part : 'single'),
+                        vType,
+                        hasJong,
+                        jongChar,
+                        whId: 'SYLLABLE_OVERRIDE',
+                        rScale: 1.0,
+                        lockedOverride: true
+                    });
+                });
+            }
+        }
         (this.jamoEntries || []).forEach((e, ei) => {
+            if (overriddenCi.has(e.ci)) return;
             const b = e.fbox || e.pbox || e.box;
             const normWelded = normalizeJamoStrokes(e.norm, this.styleParams, e.part || 'cho', !!(e.whId && window.WH && WH.isExactStyle(this.styleParams)));
             const mapped = mapSubBox(normWelded, e.ci * 100 + b[0], b[1], b[2], b[3], e.pScale);
@@ -3138,6 +3181,16 @@ const Engine = {
         };
 
         this.jamoEntries.forEach(e => {
+            const chInfo = this.charsInfo && this.charsInfo[e.ci];
+            if (chInfo && window.SYLLABLE_OVERRIDES && window.SYLLABLE_OVERRIDES[chInfo.char]) {
+                e.fbox = [...e.box];
+                e.def = [...e.box];
+                e.region = [];
+                e.so = (e.norm || []).map(() => [0, 0]);
+                e._lockedOverride = true;
+                return;
+            }
+            e._lockedOverride = false;
             e.fbox = [...e.box];
             const cell = cells[e.ci];
             const jb = fitDynBounds[e.ci];
@@ -3183,7 +3236,7 @@ const Engine = {
                         const actBot = (jb.hasJong ? Math.min(choY2 - 0.5, (jb.choInkY2 || jb.choY2) / s) : ((jb.choInkY2 || jb.choY2) / s));
                         if (actBot > actTop + 6) {
                             const padY = Math.min(1.4, (actBot - actTop) * 0.05);
-                            const maxH = jb.hasJong ? Math.max(44, (actBot - actTop) / uSpanY + 2.0) : Math.max(70, (actBot - actTop) / uSpanY + 2.0);
+                            const maxH = jb.hasJong ? Math.min(44, Math.max(36, e.box[3] * 1.15)) : Math.min(82, Math.max(70, e.box[3] * 1.15));
                             const fitH = Math.max(14, Math.min(maxH, (actBot - actTop - padY * 2) / uSpanY));
                             const uMidY = (uMinY + uMaxY) * 0.5;
                             e.fbox[3] = fitH;
@@ -3197,7 +3250,9 @@ const Engine = {
                                 const uMinX = Math.min(...uXs), uMaxX = Math.max(...uXs);
                                 const uSpanX = Math.max(0.25, uMaxX - uMinX);
                                 const padX = Math.min(1.4, (actRight - actLeft) * 0.06);
-                                const fitW = Math.max(14, Math.min(52, (actRight - actLeft - padX * 2) / uSpanX));
+                                const isDoubleChoEntry = ['ㄲ', 'ㄸ', 'ㅃ', 'ㅆ', 'ㅉ'].some(c => (e.whId || '').includes(c));
+                                const maxFitW = (jb.hasJong && isDoubleChoEntry) ? Math.min(44, e.box[2] * 1.05) : 52;
+                                const fitW = Math.max(14, Math.min(maxFitW, (actRight - actLeft - padX * 2) / uSpanX));
                                 const uMidX = (uMinX + uMaxX) * 0.5;
                                 e.fbox[2] = fitW;
                                 e.fbox[0] = (actLeft + actRight) * 0.5 - uMidX * fitW;
@@ -3266,6 +3321,12 @@ const Engine = {
                             }
                             const targetRight = Math.max(e.fbox[0] + 14, Math.min(e.fbox[0] + (isSingleStem ? Math.min(26, e.fbox[2]) : e.fbox[2]), actMaxX + 0.5));
                             e.fbox[2] = Math.max(14, targetRight - e.fbox[0]);
+                        }
+                        if (jb.hasJong) {
+                            const maxJungBotY = (jb.stem1BotY ? Math.min(jongY1, jb.stem1BotY / s) : jongY1) - 0.5;
+                            if (e.fbox[1] + e.fbox[3] > maxJungBotY) {
+                                e.fbox[3] = Math.max(14, maxJungBotY - e.fbox[1]);
+                            }
                         }
                     } else if (e.part === 'jong') {
                         const allPts = e.norm.flat();
@@ -3555,6 +3616,7 @@ const Engine = {
 
         for (let round = 0; round < 2; round++) {
             this.jamoEntries.forEach(e => {
+                if (e._lockedOverride) return;
                 let best = cost(e, e.fbox);
                 const jb = fitDynBounds[e.ci];
                 const choY2 = jb ? jb.choY2 / s : ((e.vType === 'H') ? 39 : 54);
@@ -3908,11 +3970,11 @@ const Engine = {
                     const barMidY = bb[1] + e.norm[1][Math.floor(e.norm[1].length * 0.5)][1] * bb[3];
                     e.so[1][1] = Math.max(-12, Math.min(12, barY - barMidY));
                 }
-                if (e.hasJong && e.norm[0] && e.norm[0].length >= 2) {
+                if (e.norm[0] && e.norm[0].length >= 2) {
                     const barTopY = (jb.yBarTop !== undefined) ? (jb.yBarTop / s) : (barY - 2.0);
                     const choBotY = jb.choY2 / s;
                     const targetBotY = barTopY - 0.3;
-                    const targetTopY = Math.min(choBotY + 0.3, targetBotY - 3.8);
+                    const targetTopY = Math.min(targetBotY - 2.5, Math.max(choBotY + 0.4, targetBotY - (e.hasJong ? 4.8 : 7.5)));
                     e.norm = e.norm.map(st => st.map(p => [...p]));
                     const st = e.norm[0];
                     e.so[0][1] = 0;
@@ -4021,11 +4083,11 @@ const Engine = {
                     const barMidY = bb[1] + e.norm[2][Math.floor(e.norm[2].length * 0.5)][1] * bb[3];
                     e.so[2][1] = Math.max(-12, Math.min(12, barY - barMidY));
                 }
-                if (e.hasJong) {
+                {
                     const barTopY = (jb.yBarTop !== undefined) ? (jb.yBarTop / s) : (barY - 2.0);
                     const choBotY = jb.choY2 / s;
                     const targetBotY = barTopY - 0.3;
-                    const targetTopY = Math.min(choBotY + 0.3, targetBotY - 3.6);
+                    const targetTopY = Math.min(targetBotY - 2.5, Math.max(choBotY + 0.4, targetBotY - (e.hasJong ? 4.5 : 7.5)));
                     e.norm = e.norm.map(st => st.map(p => [...p]));
                     [0, 1].forEach(si => {
                         if (!e.norm[si] || e.norm[si].length < 2) return;
@@ -5085,10 +5147,11 @@ const Engine = {
 
             // 초성·중성·종성 영역 분리 경계 계산
             const hasJongCell = metaK.some(m => m.part === 'jong');
-            let minJongTopLy = R, maxChoPy = 0, minJungVLx = R;
+            let minJongTopLy = R, minJongStrokeY = R, maxChoPy = 0, minJungVLx = R;
             for (let k = 0; k < K; k++) {
                 if (metaK[k].part === 'jong') {
                     minJongTopLy = Math.min(minJongTopLy, minPy[k] - w[k] * 1.05);
+                    minJongStrokeY = Math.min(minJongStrokeY, minPy[k]);
                 } else if (metaK[k].part === 'cho') {
                     maxChoPy = Math.max(maxChoPy, maxPy[k]);
                 }
@@ -5116,6 +5179,7 @@ const Engine = {
                     // ★ 동적 히스토그램 분할벽 (Dynamic Partition Walls) 적용: 자소 간 먹물 누수 100% 원천 차단
                     const jb = dynBounds[ci];
                     if (jb) {
+                        const effJongY1 = (jb.hasJong && minJongStrokeY < R) ? Math.min(jb.jongY1, Math.round(minJongStrokeY - 2)) : jb.jongY1;
                         if (jb.vType === 'H') {
                             let uStemBotLocal = null;
                             if (jb.stemXs_U && jb.stemBotsY_U) {
@@ -5128,16 +5192,16 @@ const Engine = {
                             } else if (jb.stemBotY_U && Math.abs(lx - jb.stemX_U) <= 16) {
                                 uStemBotLocal = jb.stemBotY_U;
                             }
-                            const isOverOStem = !!((jb.stemXs_O && jb.hasJong && ly >= jb.choY2 - 2 && jb.stemXs_O.some(v => Math.abs(lx - v) <= 13)) || (jb.stemX_O && ly >= jb.choY2 - 1 && Math.abs(lx - jb.stemX_O) <= 12));
+                            const isOverOStem = !!((jb.stemXs_O && ly >= jb.choY2 - 6 && jb.stemXs_O.some(v => Math.abs(lx - v) <= 13)) || (jb.stemX_O && ly >= jb.choY2 - 6 && Math.abs(lx - jb.stemX_O) <= 12));
                             if (mk.part === 'cho' && (ly > jb.choY2 + 3 || isOverOStem)) dist += 1e7;
                             else if (mk.part === 'jung') {
-                                if (ly < jb.choY2 - 3) dist += 1e7;
-                                const maxJungY = (uStemBotLocal !== null) ? (uStemBotLocal + 3) : (jb.jungY2 + 3);
+                                if (ly < (isOverOStem ? jb.choY2 - 6 : jb.choY2 - 3)) dist += 1e7;
+                                const maxJungY = (uStemBotLocal !== null) ? Math.min(effJongY1 + 1, uStemBotLocal + 2) : (Math.min(jb.jungY2, effJongY1) + 3);
                                 if (jb.hasJong && ly > maxJungY) dist += 1e7;
                             }
                             else if (jb.hasJong && mk.part === 'jong') {
-                                const isUnderUStem = (uStemBotLocal !== null && ly <= uStemBotLocal);
-                                if (ly < jb.jongY1 - 3 || isUnderUStem) dist += 1e7;
+                                const isUnderUStem = (uStemBotLocal !== null && ly <= Math.min(effJongY1 - 1, uStemBotLocal));
+                                if (ly < effJongY1 - 3 || isUnderUStem) dist += 1e7;
                             }
                         } else if (jb.vType === 'V') {
                             const choMeta = metaK.find(m => m && m.part === 'cho');
@@ -5161,15 +5225,16 @@ const Engine = {
                                 if (lx < minJungPxX) dist += 1e7;
                                 if (ptx[starts[k]] > 0.5 && lx < px[starts[k]] - 2) dist += 1e7;
                                 if (jb.hasJong && strokeEndLy[sId] < 1e5 && ly > strokeEndLy[sId] + 3) dist += 1e7;
-                                if (jb.hasJong && ly >= jb.jongY1 - 2 && lx < (jb.stem1Left ?? jb.splitX) - 3) dist += 1e7;
+                                if (jb.hasJong && ly >= effJongY1 - 2 && lx < (jb.stem1Left ?? jb.splitX) - 3) dist += 1e7;
+                                if (jb.hasJong && ly > effJongY1 + 2) dist += 1e7;
                             } else if (mk.part === 'jong') {
-                                if (jb.hasJong && ly < jb.jongY1 - 3) dist += 1e7;
+                                if (jb.hasJong && ly < effJongY1 - 3) dist += 1e7;
                             }
                         } else if (jb.vType === 'C') {
-                            if (jb.hasJong && mk.part === 'jong' && ly < jb.jongY1 - 3) dist += 1e7;
+                            if (jb.hasJong && mk.part === 'jong' && ly < effJongY1 - 3) dist += 1e7;
                             if (mk.part === 'cho') {
                                 if (lx > jb.splitX + 3) dist += 1e7;
-                                if (ly > jb.choY2 + (jb.hasJong ? Math.max(15, (jb.jongY1 - jb.choY2) * 0.45) : 35)) dist += 1e7;
+                                if (ly > jb.choY2 + (jb.hasJong ? Math.max(15, (effJongY1 - jb.choY2) * 0.45) : 35)) dist += 1e7;
                             } else if (mk.part === 'jung') {
                                 if (mk.subPart === 'jung_v') {
                                     if (lx < jb.splitX - 3) dist += 1e7;
@@ -5179,7 +5244,7 @@ const Engine = {
                                     const maxHRight = isDoubleStem ? (jb.splitX + 16) : (jb.stemX_C ? jb.stemX_C + 4 : jb.splitX + 16);
                                     if (lx > maxHRight) dist += 1e7;
                                 }
-                                if (jb.hasJong && ly > jb.jongY1 + 3 && lx < jb.splitX) dist += 1e7;
+                                if (jb.hasJong && ly > effJongY1 + 3) dist += 1e7;
                             }
                         }
                     }

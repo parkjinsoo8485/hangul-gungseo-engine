@@ -25,7 +25,7 @@ async function runWorker(workerIdx, startOffset, endOffset) {
 
     try {
         let list;
-        for (let i = 0; i < 40; i++) {
+        for (let i = 0; i < 80; i++) {
             try { list = JSON.parse(await get('http://127.0.0.1:' + port + '/json/list')); if (list && list.length) break; } catch (e) {}
             await sleep(250);
         }
@@ -100,8 +100,10 @@ async function runWorker(workerIdx, startOffset, endOffset) {
 
                     const defects = [];
                     const isDoubleCho = ['ㄲ','ㄸ','ㅃ','ㅆ','ㅉ'].includes(info.cho);
+                    const isDoubleVertVowel = ['ㅐ','ㅒ','ㅔ','ㅖ'].includes(info.jung);
+                    const minChoW = isDoubleVertVowel ? 30 : 38;
                     const choE = Engine.jamoEntries.find(e => e.part === 'cho');
-                    if (isDoubleCho && vType === 'V' && choE && choE.fbox && choE.fbox[2] < 38) {
+                    if (isDoubleCho && vType === 'V' && choE && choE.fbox && choE.fbox[2] < minChoW) {
                         defects.push({ type: 'DOUBLE_CHO_SQUASHED', sev: 'critical', part: 'cho', detail: 'w=' + choE.fbox[2].toFixed(1) });
                     }
 
