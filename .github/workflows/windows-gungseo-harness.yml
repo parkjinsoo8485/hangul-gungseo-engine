@@ -1,0 +1,134 @@
+name: Windows Gungseo frame harness
+on:
+  push:
+    branches: [audit/windows-harness-20261225]
+    paths: ['.github/workflows/windows-gungseo-harness.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-gungseo-harness-20261225
+  cancel-in-progress: false
+jobs:
+  pilot:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install official Korean supplemental fonts and record identity
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force audit-output | Out-Null
+          $cap = 'Language.Fonts.Kore~~~und-KORE~0.0.1.0'
+          if ((Get-WindowsCapability -Online -Name $cap).State -ne 'Installed') {
+            Add-WindowsCapability -Online -Name $cap -ErrorAction Stop
+          }
+          $font = Join-Path $env:WINDIR 'Fonts\batang.ttc'
+          if (-not (Test-Path $font)) { throw 'Required Windows Batang/Gungsuh collection missing' }
+          Get-FileHash $font -Algorithm SHA256 | Format-List | Out-File audit-output/font.txt
+          Get-Item $font | Select-Object Name,Length,VersionInfo | Format-List | Out-File audit-output/font.txt -Append
+          git rev-parse HEAD | Out-File audit-output/commit.txt
+          [Environment]::OSVersion.VersionString | Out-File audit-output/os.txt
+      - name: Set up real browser
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          node --check tools/glyph_preload.js
+          node --check tools/glyph_regression.js
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install chromium
+      - name: Execute bounded six-character pilot and capture actual frames
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          @'
+          const fs = require('node:fs');
+          const http = require('node:http');
+          const path = require('node:path');
+          const { chromium } = require('playwright');
+          const output = 'audit-output';
+          const sample = '\uBD40\uB2EE\uCD10\uC6FD\uC65C\uAC12';
+          const html = fs.readFileSync('index.html', 'utf8');
+          const inject = (regression) => {
+            const tags = '<script src="/tools/glyph_preload.js"></script>' + (regression ? '<script src="/tools/glyph_regression.js"></script>' : '');
+            if (!/<\/body>/i.test(html)) throw new Error('Unable to attach tests to original page');
+            return html.replace(/<\/body>/i, tags+'</body>');
+          };
+          const server = http.createServer((req,res)=>{
+            const url = new URL(req.url, 'http://127.0.0.1');
+            if (url.pathname === '/pilot.html' || url.pathname === '/frames.html') {
+              res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'});
+              return res.end(inject(url.pathname === '/pilot.html'));
+            }
+            const p = path.resolve('.'+decodeURIComponent(url.pathname));
+            if (!p.startsWith(process.cwd()+path.sep) || !fs.existsSync(p) || !fs.statSync(p).isFile()) {
+              res.writeHead(404); return res.end();
+            }
+            const type={'.js':'application/javascript','.json':'application/json','.css':'text/css','.html':'text/html','.png':'image/png','.svg':'image/svg+xml'}[path.extname(p)] || 'application/octet-stream';
+            res.writeHead(200, {'Content-Type':type}); fs.createReadStream(p).pipe(res);
+          });
+          (async()=>{
+            let browser;
+            try {
+              await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+              const base='http://127.0.0.1:'+server.address().port;
+              browser=await chromium.launch({headless:true});
+              const page=await browser.newPage({viewport:{width:1280,height:900}});
+              page.on('pageerror',e=>fs.appendFileSync(output+'/page-errors.txt',String(e)+'\n'));
+              // Actual engine UI, not a simulated image: capture each glyph at each stroke's midpoint and completion.
+              await page.goto(base+'/frames.html',{waitUntil:'domcontentloaded',timeout:120000});
+              const font=await page.evaluate(async()=>{
+                await document.fonts.ready;
+                return {configured:window.Engine.styleParams.fontFamily,check:document.fonts.check('40px Gungsuh')};
+              });
+              fs.writeFileSync(output+'/browser-font.json',JSON.stringify(font,null,2));
+              if (!/gung|궁서/i.test(font.configured)) throw Error('Unexpected configured font: '+font.configured);
+              if (!font.check) throw Error('Browser Gungsuh font check failed');
+              const manifest=[];
+              for (const char of sample) {
+                const glyph=await page.evaluate(c=>{
+                  const e=window.Engine; e.loadText(c); e.stopDemo();
+                  document.getElementById('chk-bg').checked=false;
+                  return {strokes:e.strokes.length};
+                },char);
+                if (!glyph.strokes) throw Error('Empty strokes: '+char);
+                for (let s=0;s<glyph.strokes;s++) for (const phase of [0.5,1]) {
+                  const frame=await page.evaluate(({s,phase})=>{
+                    const e=window.Engine;
+                    e.currentStroke=s;
+                    e.currentStep=phase===1?4095:Math.max(1,Math.floor((e.strokes[s].length-1)*phase));
+                    e.updateActiveRender();
+                    if(phase===1)e.renderGlyphInk();
+                    return document.getElementById('glyph-canvas').toDataURL('image/png');
+                  },{s,phase});
+                  const name=char.codePointAt(0).toString(16)+'-stroke-'+String(s+1).padStart(2,'0')+'-'+(phase===1?'complete':'mid')+'.png';
+                  fs.writeFileSync(output+'/'+name,Buffer.from(frame.split(',')[1],'base64'));
+                  manifest.push({char,stroke:s+1,phase,file:name});
+                }
+                await page.screenshot({path:output+'/'+char.codePointAt(0).toString(16)+'-ui.png',fullPage:true,timeout:30000});
+              }
+              fs.writeFileSync(output+'/frames.json',JSON.stringify(manifest,null,2));
+              const test=await browser.newPage();
+              test.on('pageerror',e=>fs.appendFileSync(output+'/page-errors.txt',String(e)+'\n'));
+              await test.goto(base+'/pilot.html?sample='+encodeURIComponent(sample),{waitUntil:'domcontentloaded',timeout:180000});
+              const report=await test.locator('body').innerText({timeout:30000});
+              fs.writeFileSync(output+'/regression.txt',report,'utf8');
+              console.log(report);
+              if (!/^DONE 6 \d+\s*$/.test(report.trim())) throw Error('Six-glyph regression not clean or incomplete; inspect artifacts');
+              console.log('PILOT PASS: actual frames and existing regression, NOT independent stroke-ownership ground truth. Full 11,172 glyphs pending.');
+            } finally {
+              if(browser) await browser.close();
+              server.close();
+            }
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          '@ | Set-Content -Encoding utf8 audit-pilot.cjs
+          node audit-pilot.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve actual render evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gungseo-pilot-windows-frames
+          path: audit-output/
+          retention-days: 7
+          if-no-files-found: warn
