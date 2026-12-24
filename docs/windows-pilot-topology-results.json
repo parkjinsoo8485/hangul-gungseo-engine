@@ -1,0 +1,1135 @@
+{
+  "status": "REVIEW_SIGNAL_ONLY",
+  "glyphs": 6,
+  "frames": 108,
+  "observations": [
+    {
+      "glyph": "뵀",
+      "file": "bd40-stroke-03-mid.png",
+      "stroke": 3,
+      "phase": 0.5,
+      "newInkComponents": 2,
+      "largest": [
+        {
+          "area": 109,
+          "bbox": [
+            106,
+            113,
+            115,
+            124
+          ]
+        },
+        {
+          "area": 15,
+          "bbox": [
+            110,
+            102,
+            115,
+            105
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "뵀",
+      "file": "bd40-stroke-03-complete.png",
+      "stroke": 3,
+      "phase": 1,
+      "newInkComponents": 3,
+      "largest": [
+        {
+          "area": 292,
+          "bbox": [
+            106,
+            113,
+            135,
+            124
+          ]
+        },
+        {
+          "area": 59,
+          "bbox": [
+            110,
+            101,
+            129,
+            105
+          ]
+        },
+        {
+          "area": 30,
+          "bbox": [
+            138,
+            110,
+            141,
+            120
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "뵀",
+      "file": "bd40-stroke-04-mid.png",
+      "stroke": 4,
+      "phase": 0.5,
+      "newInkComponents": 3,
+      "largest": [
+        {
+          "area": 99,
+          "bbox": [
+            95,
+            104,
+            105,
+            118
+          ]
+        },
+        {
+          "area": 19,
+          "bbox": [
+            73,
+            100,
+            77,
+            107
+          ]
+        },
+        {
+          "area": 7,
+          "bbox": [
+            98,
+            126,
+            102,
+            127
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "뵀",
+      "file": "bd40-stroke-04-complete.png",
+      "stroke": 4,
+      "phase": 1,
+      "newInkComponents": 4,
+      "largest": [
+        {
+          "area": 305,
+          "bbox": [
+            95,
+            104,
+            134,
+            118
+          ]
+        },
+        {
+          "area": 19,
+          "bbox": [
+            73,
+            100,
+            77,
+            107
+          ]
+        },
+        {
+          "area": 9,
+          "bbox": [
+            137,
+            105,
+            139,
+            111
+          ]
+        },
+        {
+          "area": 7,
+          "bbox": [
+            98,
+            126,
+            102,
+            127
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "뵀",
+      "file": "bd40-stroke-05-complete.png",
+      "stroke": 5,
+      "phase": 1,
+      "newInkComponents": 3,
+      "largest": [
+        {
+          "area": 1917,
+          "bbox": [
+            93,
+            131,
+            160,
+            189
+          ]
+        },
+        {
+          "area": 706,
+          "bbox": [
+            47,
+            182,
+            93,
+            208
+          ]
+        },
+        {
+          "area": 76,
+          "bbox": [
+            111,
+            193,
+            144,
+            199
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "뵀",
+      "file": "bd40-stroke-10-mid.png",
+      "stroke": 10,
+      "phase": 0.5,
+      "newInkComponents": 2,
+      "largest": [
+        {
+          "area": 1626,
+          "bbox": [
+            118,
+            221,
+            164,
+            288
+          ]
+        },
+        {
+          "area": 3,
+          "bbox": [
+            159,
+            260,
+            160,
+            262
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "뵀",
+      "file": "bd40-stroke-10-complete.png",
+      "stroke": 10,
+      "phase": 1,
+      "newInkComponents": 2,
+      "largest": [
+        {
+          "area": 2401,
+          "bbox": [
+            71,
+            221,
+            164,
+            314
+          ]
+        },
+        {
+          "area": 3,
+          "bbox": [
+            159,
+            260,
+            160,
+            262
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "뵀",
+      "file": "bd40-stroke-11-complete.png",
+      "stroke": 11,
+      "phase": 1,
+      "newInkComponents": 2,
+      "largest": [
+        {
+          "area": 889,
+          "bbox": [
+            147,
+            247,
+            184,
+            300
+          ]
+        },
+        {
+          "area": 145,
+          "bbox": [
+            183,
+            293,
+            201,
+            313
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "뵀",
+      "file": "bd40-stroke-12-complete.png",
+      "stroke": 12,
+      "phase": 1,
+      "newInkComponents": 2,
+      "largest": [
+        {
+          "area": 2506,
+          "bbox": [
+            150,
+            213,
+            245,
+            320
+          ]
+        },
+        {
+          "area": 13,
+          "bbox": [
+            182,
+            289,
+            184,
+            294
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "닮",
+      "file": "b2ee-stroke-06-mid.png",
+      "stroke": 6,
+      "phase": 0.5,
+      "newInkComponents": 4,
+      "largest": [
+        {
+          "area": 1040,
+          "bbox": [
+            90,
+            203,
+            145,
+            228
+          ]
+        },
+        {
+          "area": 967,
+          "bbox": [
+            114,
+            268,
+            153,
+            313
+          ]
+        },
+        {
+          "area": 10,
+          "bbox": [
+            146,
+            314,
+            153,
+            316
+          ]
+        },
+        {
+          "area": 3,
+          "bbox": [
+            144,
+            198,
+            144,
+            200
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "닮",
+      "file": "b2ee-stroke-06-complete.png",
+      "stroke": 6,
+      "phase": 1,
+      "newInkComponents": 7,
+      "largest": [
+        {
+          "area": 1427,
+          "bbox": [
+            114,
+            268,
+            186,
+            313
+          ]
+        },
+        {
+          "area": 1040,
+          "bbox": [
+            90,
+            203,
+            145,
+            228
+          ]
+        },
+        {
+          "area": 88,
+          "bbox": [
+            146,
+            305,
+            179,
+            316
+          ]
+        },
+        {
+          "area": 17,
+          "bbox": [
+            237,
+            198,
+            240,
+            205
+          ]
+        },
+        {
+          "area": 17,
+          "bbox": [
+            193,
+            285,
+            195,
+            295
+          ]
+        },
+        {
+          "area": 10,
+          "bbox": [
+            241,
+            231,
+            242,
+            236
+          ]
+        },
+        {
+          "area": 3,
+          "bbox": [
+            144,
+            198,
+            144,
+            200
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "닮",
+      "file": "b2ee-stroke-07-mid.png",
+      "stroke": 7,
+      "phase": 0.5,
+      "newInkComponents": 3,
+      "largest": [
+        {
+          "area": 60,
+          "bbox": [
+            115,
+            277,
+            121,
+            298
+          ]
+        },
+        {
+          "area": 4,
+          "bbox": [
+            129,
+            282,
+            132,
+            283
+          ]
+        },
+        {
+          "area": 3,
+          "bbox": [
+            111,
+            270,
+            113,
+            270
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "닮",
+      "file": "b2ee-stroke-07-complete.png",
+      "stroke": 7,
+      "phase": 1,
+      "newInkComponents": 4,
+      "largest": [
+        {
+          "area": 606,
+          "bbox": [
+            133,
+            293,
+            186,
+            316
+          ]
+        },
+        {
+          "area": 60,
+          "bbox": [
+            115,
+            277,
+            121,
+            298
+          ]
+        },
+        {
+          "area": 4,
+          "bbox": [
+            129,
+            282,
+            132,
+            283
+          ]
+        },
+        {
+          "area": 3,
+          "bbox": [
+            111,
+            270,
+            113,
+            270
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "닮",
+      "file": "b2ee-stroke-08-mid.png",
+      "stroke": 8,
+      "phase": 0.5,
+      "newInkComponents": 3,
+      "largest": [
+        {
+          "area": 1219,
+          "bbox": [
+            176,
+            211,
+            216,
+            271
+          ]
+        },
+        {
+          "area": 16,
+          "bbox": [
+            209,
+            236,
+            214,
+            241
+          ]
+        },
+        {
+          "area": 5,
+          "bbox": [
+            173,
+            211,
+            174,
+            214
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "닮",
+      "file": "b2ee-stroke-08-complete.png",
+      "stroke": 8,
+      "phase": 1,
+      "newInkComponents": 3,
+      "largest": [
+        {
+          "area": 2426,
+          "bbox": [
+            176,
+            211,
+            221,
+            321
+          ]
+        },
+        {
+          "area": 16,
+          "bbox": [
+            209,
+            236,
+            214,
+            241
+          ]
+        },
+        {
+          "area": 5,
+          "bbox": [
+            173,
+            211,
+            174,
+            214
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "닮",
+      "file": "b2ee-stroke-09-mid.png",
+      "stroke": 9,
+      "phase": 0.5,
+      "newInkComponents": 5,
+      "largest": [
+        {
+          "area": 2513,
+          "bbox": [
+            191,
+            198,
+            271,
+            268
+          ]
+        },
+        {
+          "area": 80,
+          "bbox": [
+            130,
+            199,
+            144,
+            209
+          ]
+        },
+        {
+          "area": 10,
+          "bbox": [
+            213,
+            260,
+            216,
+            263
+          ]
+        },
+        {
+          "area": 9,
+          "bbox": [
+            212,
+            249,
+            215,
+            253
+          ]
+        },
+        {
+          "area": 7,
+          "bbox": [
+            213,
+            255,
+            216,
+            257
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "닮",
+      "file": "b2ee-stroke-09-complete.png",
+      "stroke": 9,
+      "phase": 1,
+      "newInkComponents": 5,
+      "largest": [
+        {
+          "area": 3430,
+          "bbox": [
+            191,
+            198,
+            271,
+            307
+          ]
+        },
+        {
+          "area": 80,
+          "bbox": [
+            130,
+            199,
+            144,
+            209
+          ]
+        },
+        {
+          "area": 10,
+          "bbox": [
+            213,
+            260,
+            216,
+            263
+          ]
+        },
+        {
+          "area": 9,
+          "bbox": [
+            212,
+            249,
+            215,
+            253
+          ]
+        },
+        {
+          "area": 7,
+          "bbox": [
+            213,
+            255,
+            216,
+            257
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "닮",
+      "file": "b2ee-stroke-10-complete.png",
+      "stroke": 10,
+      "phase": 1,
+      "newInkComponents": 3,
+      "largest": [
+        {
+          "area": 307,
+          "bbox": [
+            222,
+            288,
+            242,
+            308
+          ]
+        },
+        {
+          "area": 4,
+          "bbox": [
+            243,
+            231,
+            244,
+            233
+          ]
+        },
+        {
+          "area": 3,
+          "bbox": [
+            257,
+            302,
+            258,
+            303
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "촐",
+      "file": "cd10-stroke-05-complete.png",
+      "stroke": 5,
+      "phase": 1,
+      "newInkComponents": 2,
+      "largest": [
+        {
+          "area": 766,
+          "bbox": [
+            184,
+            148,
+            220,
+            175
+          ]
+        },
+        {
+          "area": 9,
+          "bbox": [
+            201,
+            188,
+            208,
+            189
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "웽",
+      "file": "c6fd-stroke-02-mid.png",
+      "stroke": 2,
+      "phase": 0.5,
+      "newInkComponents": 3,
+      "largest": [
+        {
+          "area": 659,
+          "bbox": [
+            119,
+            154,
+            152,
+            189
+          ]
+        },
+        {
+          "area": 509,
+          "bbox": [
+            47,
+            173,
+            103,
+            192
+          ]
+        },
+        {
+          "area": 45,
+          "bbox": [
+            147,
+            187,
+            154,
+            195
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "웽",
+      "file": "c6fd-stroke-02-complete.png",
+      "stroke": 2,
+      "phase": 1,
+      "newInkComponents": 3,
+      "largest": [
+        {
+          "area": 1129,
+          "bbox": [
+            119,
+            152,
+            178,
+            189
+          ]
+        },
+        {
+          "area": 509,
+          "bbox": [
+            47,
+            173,
+            103,
+            192
+          ]
+        },
+        {
+          "area": 45,
+          "bbox": [
+            147,
+            187,
+            154,
+            195
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "웽",
+      "file": "c6fd-stroke-03-mid.png",
+      "stroke": 3,
+      "phase": 0.5,
+      "newInkComponents": 2,
+      "largest": [
+        {
+          "area": 1409,
+          "bbox": [
+            48,
+            160,
+            139,
+            195
+          ]
+        },
+        {
+          "area": 7,
+          "bbox": [
+            125,
+            157,
+            131,
+            158
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "웽",
+      "file": "c6fd-stroke-03-complete.png",
+      "stroke": 3,
+      "phase": 1,
+      "newInkComponents": 2,
+      "largest": [
+        {
+          "area": 2431,
+          "bbox": [
+            48,
+            160,
+            139,
+            244
+          ]
+        },
+        {
+          "area": 7,
+          "bbox": [
+            125,
+            157,
+            131,
+            158
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "웽",
+      "file": "c6fd-stroke-07-complete.png",
+      "stroke": 7,
+      "phase": 1,
+      "newInkComponents": 2,
+      "largest": [
+        {
+          "area": 5398,
+          "bbox": [
+            153,
+            228,
+            251,
+            320
+          ]
+        },
+        {
+          "area": 42,
+          "bbox": [
+            242,
+            230,
+            248,
+            238
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "왜",
+      "file": "c65c-stroke-02-complete.png",
+      "stroke": 2,
+      "phase": 1,
+      "newInkComponents": 2,
+      "largest": [
+        {
+          "area": 1002,
+          "bbox": [
+            107,
+            164,
+            143,
+            205
+          ]
+        },
+        {
+          "area": 15,
+          "bbox": [
+            127,
+            216,
+            139,
+            217
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "값",
+      "file": "ac12-stroke-01-mid.png",
+      "stroke": 1,
+      "phase": 0.5,
+      "newInkComponents": 2,
+      "largest": [
+        {
+          "area": 2273,
+          "bbox": [
+            66,
+            73,
+            156,
+            109
+          ]
+        },
+        {
+          "area": 30,
+          "bbox": [
+            46,
+            200,
+            53,
+            205
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "FIRST_STROKE_DISJOINT_REVIEW"
+    },
+    {
+      "glyph": "값",
+      "file": "ac12-stroke-05-mid.png",
+      "stroke": 5,
+      "phase": 0.5,
+      "newInkComponents": 3,
+      "largest": [
+        {
+          "area": 1506,
+          "bbox": [
+            152,
+            196,
+            190,
+            252
+          ]
+        },
+        {
+          "area": 4,
+          "bbox": [
+            163,
+            247,
+            163,
+            250
+          ]
+        },
+        {
+          "area": 3,
+          "bbox": [
+            159,
+            242,
+            160,
+            243
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "값",
+      "file": "ac12-stroke-05-complete.png",
+      "stroke": 5,
+      "phase": 1,
+      "newInkComponents": 3,
+      "largest": [
+        {
+          "area": 2294,
+          "bbox": [
+            152,
+            196,
+            190,
+            291
+          ]
+        },
+        {
+          "area": 4,
+          "bbox": [
+            163,
+            247,
+            163,
+            250
+          ]
+        },
+        {
+          "area": 3,
+          "bbox": [
+            159,
+            242,
+            160,
+            243
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "값",
+      "file": "ac12-stroke-07-mid.png",
+      "stroke": 7,
+      "phase": 0.5,
+      "newInkComponents": 2,
+      "largest": [
+        {
+          "area": 158,
+          "bbox": [
+            145,
+            284,
+            155,
+            303
+          ]
+        },
+        {
+          "area": 4,
+          "bbox": [
+            144,
+            301,
+            145,
+            302
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    },
+    {
+      "glyph": "값",
+      "file": "ac12-stroke-07-complete.png",
+      "stroke": 7,
+      "phase": 1,
+      "newInkComponents": 2,
+      "largest": [
+        {
+          "area": 510,
+          "bbox": [
+            145,
+            284,
+            184,
+            303
+          ]
+        },
+        {
+          "area": 4,
+          "bbox": [
+            144,
+            301,
+            145,
+            302
+          ]
+        }
+      ],
+      "lostPreviousPixels": 0,
+      "classification": "MULTIPLE_NEW_INK_REGIONS_REVIEW"
+    }
+  ],
+  "notes": "Components of delta ink can be legitimately separated by already-painted intersections; review against independent stroke masks. Threshold alpha >=128 and min component area 3 used solely for triage; not a complete pass/fail test.",
+  "source": {
+    "workflowRun": 51680801697,
+    "artifact": 17807177703,
+    "commit": "d10434dab910f795ba506cdd35fe81dd9c0e6327"
+  }
+}
