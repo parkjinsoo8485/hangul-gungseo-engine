@@ -3087,7 +3087,7 @@ const Engine = {
                         vType,
                         hasJong,
                         jongChar,
-                        whId: 'SYLLABLE_OVERRIDE',
+                        whId: 'SYLLABLE_OVERRIDE_' + (info[st.part] || ''),
                         rScale: 1.0,
                         lockedOverride: true
                     });
@@ -4473,7 +4473,7 @@ const Engine = {
         if (glyphActive) {
             this.strokes.forEach((pts, s) => {
                 if (!pts || pts.length < 4) return;
-                const ci = Math.floor(pts[Math.floor(pts.length / 2)][0] / 100);
+                const ci = this.strokeMeta[s]?.ci ?? Math.floor(pts[Math.floor(pts.length / 2)][0] / 100);
                 if (ci < 0 || ci >= count) return;
                 const meta = (this.strokeMeta && this.strokeMeta[s]) || { part: 'single', subPart: 'single', vType: 'V', hasJong: false, jongChar: '' };
                 let strokePathLen = 0;
@@ -4913,13 +4913,14 @@ const Engine = {
         }
 
         const idxList = [], sidList = [], pidList = [], aList = [];
+        this._glyphDataRawCounts = {};
         for (let ci = 0; ci < count; ci++) {
             const px = [], py = [], ps = [], pp = [], ptx = [], pty = [], pu = [];
             const sIds = [], starts = [];
             let totalLen = 0, area = 0;
             this.strokes.forEach((pts, s) => {
                 const mx = pts[Math.floor(pts.length / 2)][0];
-                if (Math.floor(mx / 100) !== ci) return;
+                if ((this.strokeMeta[s]?.ci ?? Math.floor(mx / 100)) !== ci) return;
                 sIds.push(s); starts.push(px.length);
                 const nPts = pts.length;
                 pts.forEach((p, k) => {
@@ -4941,6 +4942,14 @@ const Engine = {
             const K = sIds.length;
             const metaK = sIds.map(s => (this.strokeMeta && this.strokeMeta[s]) || { part: 'single', subPart: 'single', vType: 'V', hasJong: false, jongChar: '' });
 
+            // 접합부 보정과 픽셀 복구는 같은 글자 안의 같은 구성 요소에만 적용한다.
+            const pair = DOUBLE_JAMO[this.charsInfo[ci].jong];
+            const leftCount = pair ? getJamoStrokes(pair[0]).length : 0;
+            let finalIndex = 0;
+            const groups = metaK.map(meta => {
+                if (meta.part === 'jong' && pair) return finalIndex++ < leftCount ? 'jong_L' : 'jong_R';
+                return meta.subPart || meta.part;
+            });
             // 1) 잉크 픽셀 수집 및 8-연결성 컴포넌트(독립된 먹 섬) 라벨링
             const pxX = [], pxY = [], pxA = [];
             const cellPixMap = new Int32Array(R * R).fill(-1);
@@ -5035,6 +5044,8 @@ const Engine = {
                 }
             }
 
+            // 픽셀 소유권을 위한 접합부 보정은 실제 시범 경로를 바꾸지 않는다.
+            const pathX = px.slice(), pathY = py.slice();
             // 2.5) 동일 자소(초성 내부, 중성 내부, 종성 내부) 내 T자/Y자 접합부 골격 정합:
             //      서로 다른 자소(예: 초성 ㄹ과 중성 ㅏ, 중성 ㅏ와 종성 ㅇ) 간에는 후퇴/침범을 적용하지 않고 자소 고유 형태를 보존한다.
             const retractedEnd = new Uint8Array(K);
@@ -5043,7 +5054,7 @@ const Engine = {
                 const a0 = starts[k1], a1 = starts[k1 + 1] - 1;
                 if (a1 - a0 < 5) continue;
                 for (let k2 = k1 + 1; k2 < K; k2++) {
-                    if (metaK[k1].part !== metaK[k2].part) continue;
+                    if (groups[k1] !== groups[k2]) continue;
                     const b0 = starts[k2], b1 = starts[k2 + 1] - 1;
                     if (b1 - b0 < 4) continue;
                     // (A) k1 끝점이 k2 내부에 박히는 경우 (ㅂ/ㅁ 하단 가로획 끝점 u<=1.0 포함)
@@ -5318,7 +5329,7 @@ const Engine = {
                     const isHTrunk = Math.abs(ptx[jA]) > 0.80;
 
                     for (let kB = 0; kB < K; kB++) {
-                        if (kB === kA || metaK[kA].part !== metaK[kB].part) continue;
+                        if (kB === kA || groups[kA] !== groups[kB]) continue;
                         const jB = Ix[p * K + kB], uB = pu[jB];
                         const dot = Math.abs(ptx[jA] * ptx[jB] + pty[jA] * pty[jB]);
                         const isPerp = dot < 0.82;
@@ -5364,9 +5375,20 @@ const Engine = {
                     }
                 }
 
-                let nmin = 1e12, fb = 0;
+                let nmin = Infinity, fb = 0;
                 for (let k = 0; k < K; k++) {
                     if (effN[k] < nmin) { nmin = effN[k]; fb = k; }
+                }
+                // 모든 후보가 경계 페널티를 받으면 벌점의 제곱값이나 획 굵기가
+                // 승자를 정하지 않도록 같은 글자의 실제 최단 거리로 복구한다.
+                if (nmin >= 1e9) {
+                    let nearest = Infinity;
+                    const x = pxX[p] - ci * R, y = pxY[p];
+                    for (let k = 0; k < K; k++) {
+                        const j = Ix[p * K + k];
+                        const d = (x - px[j]) ** 2 + (y - py[j]) ** 2;
+                        if (d < nearest) { nearest = d; fb = k; }
+                    }
                 }
                 owners[p] = fb;
             }
@@ -5379,7 +5401,7 @@ const Engine = {
                 const cands = [];
                 for (let p = 0; p < P; p++) {
                     const o = owners[p];
-                    if (o === k || metaK[o].part !== metaK[k].part || kCounts[o] <= 24) continue;
+                    if (o === k || groups[o] !== groups[k] || kCounts[o] <= 24) continue;
                     const jK = Ix[p * K + k], uK = pu[jK];
                     const dK = D[p * K + k];
                     if (uK >= 0.15 && uK <= 0.85 && dK <= Math.min(5.5, w[k] * 0.80)) {
@@ -5397,157 +5419,39 @@ const Engine = {
                     kCounts[k]++;
                 }
             }
+            sIds.forEach((s, k) => { this._glyphDataRawCounts[s] = kCounts[k]; });
+            // 접합부 후퇴나 경계 절단으로 여러 점이 겹치면 Ix의 첫 점이 너무 일찍
+            // 선택된다. 소유권은 유지하고 공개 시점만 원래 시범 경로에 투영한다.
+            const moved = new Uint8Array(K);
+            for (let k = 0; k < K; k++) {
+                for (let j = starts[k]; j < starts[k + 1]; j++) {
+                    if (px[j] !== pathX[j] || py[j] !== pathY[j]) { moved[k] = 1; break; }
+                }
+            }
+            // 글자별 분할 결과를 유지한다. 교차획에 의해 떨어진 조각도 원래의
+            // 중심선 위치에서 공개해야 이웃 획의 한 프레임에 한꺼번에 나타나지 않는다.
             for (let p = 0; p < P; p++) {
                 const o = owners[p];
-                idxList.push(pxY[p] * W + pxX[p]); sidList.push(sIds[o]);
-if (!this._rawSidCounts) this._rawSidCounts = {}; this._rawSidCounts[sIds[o]] = (this._rawSidCounts[sIds[o]] || 0) + 1;
-                pidList.push(pp[Ix[p * K + o]]); aList.push(pxA[p]);
-            }
-        }
-        // ★ 정통 8-연결성 골격 주간선 보존 및 분할 섬 동화 알고리즘:
-        //   - 각 획의 최대 8-연결 컴포넌트(주간선)는 100% 영구 보존한다.
-        //   - 떨어진 2차 분할 섬(Secondary Island)은 접하는 동일 자소 이웃 획으로 완벽 동화한다.
-        //   - 흰 여백에 고립된 섬은 유클리드 최근접 획 골격으로 귀속하여 전수 1-아일랜드 무결성을 달성한다.
-        {
-            const N = idxList.length;
-            const posToI = new Int32Array(W * R).fill(-1);
-            for (let i = 0; i < N; i++) posToI[idxList[i]] = i;
-            const partOf = (s) => (this.strokeMeta && this.strokeMeta[s]) ? this.strokeMeta[s].part : 'single';
-            const K = this.strokes.length;
-
-            for (let pass = 0; pass < 8; pass++) {
-                const visited = new Uint8Array(N);
-                const strokeIslands = Array.from({ length: K }, () => []);
-
-                for (let i = 0; i < N; i++) {
-                    if (visited[i]) continue;
-                    const s = sidList[i];
-                    const comp = [i];
-                    visited[i] = 1;
-                    let head = 0;
-                    while (head < comp.length) {
-                        const cur = comp[head++];
-                        const p = idxList[cur];
-                        const cx = p % W, cy = (p / W) | 0;
-                        for (let dy = -1; dy <= 1; dy++) {
-                            for (let dx = -1; dx <= 1; dx++) {
-                                if (dx === 0 && dy === 0) continue;
-                                const nx = cx + dx, ny = cy + dy;
-                                if (nx < 0 || ny < 0 || nx >= W || ny >= R) continue;
-                                const j = posToI[ny * W + nx];
-                                if (j >= 0 && !visited[j] && sidList[j] === s) {
-                                    visited[j] = 1;
-                                    comp.push(j);
-                                }
-                            }
-                        }
-                    }
-                    strokeIslands[s].push(comp);
-                }
-
-                let reassignedCount = 0;
-                for (let k = 0; k < K; k++) {
-                    const islands = strokeIslands[k];
-                    if (islands.length <= 1) continue;
-                    islands.sort((a, b) => b.length - a.length);
-
-                    for (let islIdx = 1; islIdx < islands.length; islIdx++) {
-                        const comp = islands[islIdx];
-                        // ★ 주간선 절단 보호: 컴포넌트가 자신의 획 골격(this.strokes[k]) 위에 놓여 있는 경우(교차획에 의한 절단) 동화 대상에서 제외
-                        const kPts = this.strokes[k];
-                        if (kPts && kPts.length >= 4 && comp.length >= 60) {
-                            const ci = Math.floor(kPts[Math.floor(kPts.length / 2)][0] / 100);
-                            const maxDist = Math.max(4.0, R * 0.035);
-                            let onSpineCount = 0;
-                            const smpStep = Math.max(1, Math.floor(comp.length / 15));
-                            let smpTotal = 0;
-                            for (let si = 0; si < comp.length; si += smpStep) {
-                                smpTotal++;
-                                const p = idxList[comp[si]];
-                                const px = p % W - ci * R, py = (p / W) | 0;
-                                let minD = 1e9;
-                                for (let pi = 0; pi < kPts.length; pi++) {
-                                    const qx = (kPts[pi][0] - ci * 100) * R / 100, qy = kPts[pi][1] * R / 100;
-                                    const d = Math.hypot(px - qx, py - qy);
-                                    if (d < minD) minD = d;
-                                }
-                                if (minD <= maxDist) onSpineCount++;
-                            }
-                            if (smpTotal > 0 && onSpineCount / smpTotal >= 0.70) continue;
-                        }
-                        const ownPart = partOf(k);
-                        const sameVotes = new Map(), anyVotes = new Map();
-                        const ref = new Map();
-
-                        comp.forEach(ci2 => {
-                            const p = idxList[ci2];
-                            const cx = p % W, cy = (p / W) | 0;
-                            for (let dy = -1; dy <= 1; dy++) {
-                                for (let dx = -1; dx <= 1; dx++) {
-                                    if (dx === 0 && dy === 0) continue;
-                                    const nx = cx + dx, ny = cy + dy;
-                                    if (nx < 0 || ny < 0 || nx >= W || ny >= R) continue;
-                                    const j = posToI[ny * W + nx];
-                                    if (j >= 0 && sidList[j] !== k) {
-                                        const nbS = sidList[j];
-                                        anyVotes.set(nbS, (anyVotes.get(nbS) || 0) + 1);
-                                        if (partOf(nbS) === ownPart) sameVotes.set(nbS, (sameVotes.get(nbS) || 0) + 1);
-                                        if (!ref.has(nbS)) ref.set(nbS, j);
-                                    }
-                                }
-                            }
-                        });
-
-                        const targetVotes = sameVotes.size > 0 ? sameVotes : anyVotes;
-                        let bestO = -1, bestV = -1;
-                        if (targetVotes && targetVotes.size > 0) {
-                            targetVotes.forEach((v, o) => { if (v > bestV) { bestV = v; bestO = o; } });
-                        } else {
-                            // 흰 여백에 고립된 섬: 동일 자소 내 최근접 획으로 귀속
-                            let cX = 0, cY = 0;
-                            comp.forEach(ci2 => { const p = idxList[ci2]; cX += p % W; cY += (p / W) | 0; });
-                            cX /= comp.length; cY /= comp.length;
-                            let minD = 1e9;
-                            for (let candK = 0; candK < K; candK++) {
-                                if (candK === k) continue;
-                                if (partOf(candK) !== ownPart) continue;
-                                const candPts = this.strokes[candK];
-                                if (!candPts) continue;
-                                candPts.forEach(pt => {
-                                    const d = Math.hypot(cX - pt[0] * R / 100, cY - pt[1] * R / 100);
-                                    if (d < minD) { minD = d; bestO = candK; }
-                                });
-                            }
-                            if (bestO < 0) {
-                                for (let candK = 0; candK < K; candK++) {
-                                    if (candK === k) continue;
-                                    const candPts = this.strokes[candK];
-                                    if (!candPts) continue;
-                                    candPts.forEach(pt => {
-                                        const d = Math.hypot(cX - pt[0] * R / 100, cY - pt[1] * R / 100);
-                                        if (d < minD) { minD = d; bestO = candK; }
-                                    });
-                                }
-                            }
-                        }
-
-                        if (bestO >= 0) {
-                            const pidRef = ref.has(bestO) ? pidList[ref.get(bestO)] : 0;
-                            comp.forEach(ci2 => { sidList[ci2] = bestO; pidList[ci2] = pidRef; });
-                            reassignedCount += comp.length;
-                        }
+                idxList.push(pxY[p] * W + pxX[p]);
+                sidList.push(sIds[o]);
+                let point = Ix[p * K + o];
+                if (moved[o]) {
+                    const x = pxX[p] - ci * R, y = pxY[p];
+                    let best = Infinity;
+                    for (let j = starts[o]; j < starts[o + 1]; j++) {
+                        const d = (x - pathX[j]) ** 2 + (y - pathY[j]) ** 2;
+                        if (d < best) { best = d; point = j; }
                     }
                 }
-                if (reassignedCount === 0) break;
+                pidList.push(pp[point]);
+                aList.push(pxA[p]);
             }
         }
         const order = Array.from({ length: idxList.length }, (_, i) => i)
             .sort((a, b) => (sidList[a] * 4096 + pidList[a]) - (sidList[b] * 4096 + pidList[b]));
         this.glyphImg = null;
         this.glyphShown = 0;
-        this._glyphDataRawCounts = this._rawSidCounts;
-this._rawSidCounts = null;
-this.glyphData = {
+        this.glyphData = {
             R, W, H: R,
             idx: Int32Array.from(order, i => idxList[i]), sid: Int16Array.from(order, i => sidList[i]),
             pid: Int16Array.from(order, i => pidList[i]), a: Uint8Array.from(order, i => aList[i]),
