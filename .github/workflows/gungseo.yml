@@ -1,0 +1,33 @@
+name: Windows Gungseo audit
+on:
+  push:
+    branches: [audit/windows-gungseo-2be9bfa]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify Korean fonts
+        shell: powershell
+        run: |
+          if (!(Test-Path "$env:windir\Fonts\batang.ttc")) {
+            Add-WindowsCapability -Online -Name Language.Fonts.Kore~~~und-KORE~0.0.1.0
+          }
+          if (!(Test-Path "$env:windir\Fonts\batang.ttc")) { throw 'Gungsuh font unavailable' }
+      - name: Test 155 syllables
+        run: |
+          $server = Start-Process node -ArgumentList server.js -PassThru
+          try {
+            Start-Sleep 2
+            node tools/strict_syllable_audit.js | Tee-Object audit.log
+            if ($LASTEXITCODE -ne 0 -or !(Select-String -Path audit.log -Pattern '^Total syllables tested: 155$') -or !(Select-String -Path audit.log -Pattern '^Issues found .*: 0$')) { throw 'Audit failed or incomplete' }
+          } finally { Stop-Process -Id $server.Id -ErrorAction SilentlyContinue }
