@@ -1,0 +1,85 @@
+name: Windows Atlas candidate A-B harness
+on:
+  push:
+    branches: [audit/windows-harness-20261225]
+    paths: ['.github/workflows/windows-atlas-candidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-atlas-candidate-20261225
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install official Korean fonts and record identity
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force audit-output | Out-Null
+          $cap='Language.Fonts.Kore~~~und-KORE~0.0.1.0'
+          if ((Get-WindowsCapability -Online -Name $cap).State -ne 'Installed') {
+            Add-WindowsCapability -Online -Name $cap -ErrorAction Stop
+          }
+          $font=Join-Path $env:WINDIR 'Fonts\batang.ttc'
+          if (-not (Test-Path -LiteralPath $font)) { throw 'Official Windows Gungsuh collection missing' }
+          Get-FileHash -LiteralPath $font -Algorithm SHA256 | Format-List | Out-File audit-output/font.txt
+          git rev-parse HEAD | Out-File audit-output/commit.txt
+          [Environment]::OSVersion.VersionString | Out-File audit-output/os.txt
+      - name: Build isolated candidate and capture exact same seven glyphs
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          node --check tools/build_atlas_harness_candidate.cjs
+          node tools/build_atlas_harness_candidate.cjs atlas-work
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate build failed' }
+          $chrome='C:\Program Files\Google\Chrome\Application\chrome.exe'
+          if (-not (Test-Path -LiteralPath $chrome)) {
+            npm install --no-save --ignore-scripts playwright@1.51.1
+            npx playwright install chromium
+            $chrome=node -e "console.log(require('playwright').chromium.executablePath())"
+          }
+          node atlas-work/owner/capture.cjs (Join-Path $PWD 'atlas-work/owner') $chrome
+          if ($LASTEXITCODE -ne 0) { throw 'Actual frame comparison failed' }
+      - name: Topology diagnostics and final shape guard
+        shell: pwsh
+        run: |
+          $root=Join-Path $PWD 'atlas-work/owner'
+          node tools/verify_visual_topology.js (Join-Path $root 'baseline') | Set-Content -Encoding utf8 audit-output/baseline-topology.json
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline diagnosis failed' }
+          node tools/verify_visual_topology.js (Join-Path $root 'experiment') | Set-Content -Encoding utf8 audit-output/experiment-topology.json
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate diagnosis failed' }
+          $before=Get-Content -Raw audit-output/baseline-topology.json | ConvertFrom-Json
+          $after=Get-Content -Raw audit-output/experiment-topology.json | ConvertFrom-Json
+          $cmp=Get-Content -Raw (Join-Path $root 'comparison.json')|ConvertFrom-Json
+          $report=[ordered]@{status='PILOT_REVIEW_NOT_APPROVAL';before=$before.observations.Count;after=$after.observations.Count;finalEquality=$cmp.finalImageEquality;scope='7 of 11172';note='Topology signals are review indicators, not independent stroke-mask acceptance.'}
+          $report|ConvertTo-Json -Depth 8|Set-Content -Encoding utf8 audit-output/summary.json
+          Write-Host ($report|ConvertTo-Json -Depth 8)
+          if ($after.observations.Count -ge $before.observations.Count) { throw 'No improvement in review signals' }
+          if ($cmp.finalImageEquality.PSObject.Properties.Value -contains $false) { throw 'Final glyph shape changed' }
+      - name: Preserve evidence including diagnostic failures
+        if: always()
+        shell: pwsh
+        run: |
+          $root=Join-Path $PWD 'atlas-work/owner'
+          if (Test-Path -LiteralPath (Join-Path $root 'baseline')) {
+            Copy-Item -LiteralPath (Join-Path $root 'baseline') -Destination audit-output/baseline -Recurse
+          }
+          if (Test-Path -LiteralPath (Join-Path $root 'experiment')) {
+            Copy-Item -LiteralPath (Join-Path $root 'experiment') -Destination audit-output/experiment -Recurse
+          }
+          if (Test-Path -LiteralPath (Join-Path $root 'comparison.json')) {
+            Copy-Item -LiteralPath (Join-Path $root 'comparison.json') -Destination audit-output/comparison.json
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gungseo-atlas-candidate-windows
+          path: audit-output/
+          retention-days: 7
+          if-no-files-found: warn
