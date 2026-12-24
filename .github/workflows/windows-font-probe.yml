@@ -1,0 +1,32 @@
+name: Windows Gungsuh font availability
+on:
+  push:
+    branches:
+      - test/windows-font-probe
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  font-probe:
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - name: Check Windows OS and installed Korean font
+        shell: pwsh
+        run: |
+          Write-Host "OS=$([System.Environment]::OSVersion.VersionString)"
+          Write-Host "RUNNER_OS=$env:RUNNER_OS"
+          Add-Type -AssemblyName System.Drawing
+          $collection = [System.Drawing.Text.InstalledFontCollection]::new()
+          $families = @($collection.Families | ForEach-Object Name)
+          $hits = @($families | Where-Object { $_ -match 'Gungsuh|궁서' })
+          Write-Host "GUNGSEO_FAMILIES=$($hits -join ', ')"
+          Write-Host "GUNGSEO_AVAILABLE=$($hits.Count -gt 0)"
+          $font = Join-Path $env:WINDIR 'Fonts\batang.ttc'
+          if (Test-Path -LiteralPath $font) {
+            Write-Host "BATANG_TTC_PRESENT=true"
+            Write-Host "BATANG_TTC_SHA256=$((Get-FileHash -Algorithm SHA256 -LiteralPath $font).Hash)"
+          } else {
+            Write-Host "BATANG_TTC_PRESENT=false"
+          }
+          Get-WindowsCapability -Online | Where-Object Name -like 'Language.Fonts.Kore*' | Select-Object Name,State | Format-Table -AutoSize
