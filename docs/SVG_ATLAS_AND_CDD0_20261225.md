@@ -1,0 +1,13 @@
+# 2026-12-25 Private Gungsuh SVG candidates / CDD0 actual playback
+
+## New diagnostic pilot
+- U+CDD0 (췐), real Windows UI play button, 1x, no loop. 10/10 completions and 10 midpoints before and after. Final PNG hashes identical.
+- After a single corrected trial (first isolated candidate had invalid literal newline), a contour-based ownership correction improved stroke 5. In specified conservative bar region of its completed real frame, pale core pixels 498 → 27; in lower-right crossbar region, premature dark pixels 164 → 0. These are region diagnostics, not independent global pass.
+- Independent visual review of the four real before/after pairs identified the stroke 5 completed bar as solid, stroke 7 crossbar improved with no early vertical ink; stroke 6 still has a pale wedge on the right side. Straight reveal/clip edges and natural mid timing remain open. Do not claim full glyph PASS.
+- For the next CDD0 candidate, verify exact final disconnected-component masks/bounds under the same Windows font: the actual final ㄴ component is distinct, but other vowel components contain erroneously allocated last-stroke core pixels. Constrain transfers via independently verified components; preserve all original alpha and previously revealed ink. Explicitly test stroke 6 missing-fill and its continuity, stroke 7 crossbar/vertical seam and timing, and final shape at 1x.
+
+## SVG candidate dataset
+Seven private candidate SVG files (64 individual path outlines), generated from latest actual candidate Windows glyph ownership and alpha>=128 core masks, not from embedded images or font replacement. The contour generator emits closed oriented polygons, preserving binary core area for every stroke and glyph. Exact 360-pixel native core mask is the evidence; native scalable font curves and anti-alias coverage are not claimed. Companion private per-pixel alpha, stroke ID, progression indices and centerlines remain available for further verification. The vector data are private and not released in the public repository pending licensing and quality approval.
+
+## Actual SVG browser roundtrip
+All 64 paths rendered separately at 360px in Chromium; all 7 SVG compositions rendered at 360 and 720 (2x). Every compared binary core pixel matched its source ownership mask across those checks: total mismatch 0. 48, 96, 180px renders succeeded with visible nonempty core; this is not proof of readability/quality at smaller scales. No validated educational animation claim yet. Next: actual sequential vector reveal, independent per-stroke target masks and timing, visually review scaled output, and only then mark candidates approved. Keep known-failure, composition-stratified, and seeded-random cases in the bounded harness.
